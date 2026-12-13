@@ -1,7 +1,7 @@
-import { progressAt, holdAt, journeyState } from "./scroll-state.mjs";
-import { positionPoint, reviewAnchors } from "./nodes.mjs";
-import { ACTIVE_LAYERS, nodesForLayer } from "./content.js";
-import { createAmbience } from "./ambience.js";
+import { progressAt, holdAt, journeyState } from "./scroll-state.mjs?v=20261213b";
+import { positionPoint, reviewAnchors } from "./nodes.mjs?v=20261213b";
+import { ACTIVE_LAYERS, nodesForLayer } from "./content.js?v=20261213b";
+import { createAmbience } from "./ambience.js?v=20261213b";
 
 const root = document.documentElement;
 root.classList.add("ctrl-ready"); // tells the inline safety timer the page script is running
@@ -22,7 +22,7 @@ const wide = window.matchMedia("(min-width: 900px)");
 const clink = new Audio(new URL("./assets/diamond-landing.mp3", import.meta.url).href);
 clink.preload = "auto";
 // Ambience inside the stone; fetched only after the visitor turns sound on.
-const ambience = createAmbience(new URL("./assets/glass-orbit-ambience.mp3", import.meta.url).href);
+const ambience = createAmbience(new URL("./assets/glass-orbit-ambience.wav", import.meta.url).href);
 
 let anchors = [];
 let progress = 0;
@@ -313,7 +313,7 @@ function start() {
   startButton.hidden = true;
   loading = (async () => {
     try {
-      const { createScene } = await import("./scene.js");
+      const { createScene } = await import("./scene.js?v=20261213b");
       scene = createScene(mount, () =>
         showStatic("The 3D view became unavailable. The layers are still listed below."),
       {
@@ -371,7 +371,13 @@ motion.addEventListener("change", () => {
 });
 
 window.addEventListener("scroll", schedule, { passive: true });
-document.addEventListener("visibilitychange", () => ambience.setHidden(document.hidden));
+document.addEventListener("visibilitychange", () => {
+  ambience.setHidden(document.hidden);
+  if (!document.hidden) ambience.wake();
+});
+// iOS can interrupt audio (a call, another app); the next tap brings it back.
+document.addEventListener("touchend", () => ambience.wake(), { passive: true });
+document.addEventListener("click", () => ambience.wake());
 window.addEventListener("resize", measure, { passive: true });
 window.addEventListener("pageshow", measure);
 wide.addEventListener("change", measure);

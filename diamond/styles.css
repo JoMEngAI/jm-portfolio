@@ -529,9 +529,24 @@ h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; }
   .has-sheet:not(.sheet-open) .card .nodes { display: none; }
   .has-sheet:not(.sheet-open) .card h2 { font-size: 1.3rem; }
   .has-sheet:not(.sheet-open) .card > p:not(.card-kicker) { margin-top: .3rem; -webkit-line-clamp: 1; font-size: .9rem; }
-  /* Open: room for the paragraph, the node chips and a story. */
-  .sheet-open .card { max-height: 70vh; max-height: 70svh; }
+  /* Open: room for the paragraph, the node chips and a story. The chips sit
+     in one row that swipes sideways, so the overview fits without its own
+     vertical scroll. (On iPhone a card that scrolls itself takes the swipe
+     and the page, and the diamond, appear stuck.) */
+  .sheet-open .card { max-height: 70vh; max-height: max(70svh, 100svh - 11.5rem); }
   .sheet-open .card > p:not(.card-kicker) { -webkit-line-clamp: unset; display: block; }
+  .sheet-open .card .node-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-right: -2.7rem; /* use the space under the toggle button */
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.6rem), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1.6rem), transparent);
+  }
+  .sheet-open .card .node-list::-webkit-scrollbar { display: none; }
+  .sheet-open .card .node-list li { flex: none; max-width: 80%; }
+  .sheet-open .card .node-list::after { content: ""; flex: 0 0 1.2rem; } /* last chip clears the fade */
 }
 
 /* ?at=N review links render final states immediately. */

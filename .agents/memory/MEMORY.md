@@ -1,2 +1,3 @@
 - [Browser testing limits](browser-testing.md) — Playwright broken; raw Chromium + CDP (websocket-client) works for scripted scroll/click checks with WebGL.
 - [Git auto-sync is off](git-auto-sync.md) — Joseph confirmed it; skip the auto-sync check his pasted prompts ask for.
+- [Live site and phone caching](live-site-and-caching.md) — live is jomengai.github.io/websitetemplate/; bump the shared ?v= version each release.
