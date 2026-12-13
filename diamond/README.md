@@ -116,5 +116,4 @@ test-only.
 
 ## Deferred
 
-- Narrative copy for Layers 05–08 (headings only for now).
 - Approving each node's snapped position in the `?positions` review.
