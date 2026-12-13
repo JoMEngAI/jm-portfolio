@@ -1,0 +1,23 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "aRWt4M_Zs39dS-vlgW3Jx"
+uri = "file://diamond/assets/diamond-landing.mp3"
+type = "audio"
+title = "diamond landing clink"
+description = "Generated sound effect: A single small cut diamond gemstone dropped onto a hard polished stone floor: one crisp bright glassy clink on impact, followed by one tiny lighter bounce tick, then a short c…"
+
+[[outputs]]
+id = "rWdUjnCX_4A3e6Chq07hi"
+uri = "file://attached_assets/generated_audio/diamond-drop-v3.mp3"
+type = "audio"
+title = "gem drop glass"
+description = "Generated sound effect: Small heavy gemstone hitting a glass tabletop once: crisp bright clack with weight, short natural bounce, delicate glass ring decaying quickly. Realistic foley, close mic, sil…"
+
+[[outputs]]
+id = "JLboxALWbCkvBNE3UkQky"
+uri = "file://attached_assets/generated_audio/diamond-drop-v2.mp3"
+type = "audio"
+title = "diamond drop marble"
+description = "Generated sound effect: A single loose cut diamond dropped from a short height onto a hard polished marble surface: one crisp, sharp, glassy click-clack impact, a tiny quick second bounce tick right …"
