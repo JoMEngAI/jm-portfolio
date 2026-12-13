@@ -1,0 +1,2 @@
+- [Browser testing limits](browser-testing.md) — Playwright broken here; use a temp probe page + screenshot tool for real-browser API checks.
+- [Git auto-sync is off](git-auto-sync.md) — Joseph confirmed it; skip the auto-sync check his pasted prompts ask for.

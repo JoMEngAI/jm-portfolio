@@ -1,6 +1,7 @@
 import { progressAt, holdAt, journeyState } from "./scroll-state.mjs";
 import { positionPoint, reviewAnchors } from "./nodes.mjs";
 import { ACTIVE_LAYERS, nodesForLayer } from "./content.js";
+import { createAmbience } from "./ambience.js";
 
 const root = document.documentElement;
 root.classList.add("ctrl-ready"); // tells the inline safety timer the page script is running
@@ -12,6 +13,7 @@ const status = document.querySelector("#scene-status");
 const soundToggle = document.querySelector("#sound-toggle");
 const startButton = document.querySelector("#start-3d");
 const enterButton = document.querySelector("#enter");
+const silentButton = document.querySelector("#enter-silent");
 const panels = [...document.querySelectorAll("[data-stop]")];
 const cards = panels.map(panel => panel.querySelector(".card"));
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,12 +21,15 @@ const wide = window.matchMedia("(min-width: 900px)");
 
 const clink = new Audio(new URL("./assets/diamond-landing.mp3", import.meta.url).href);
 clink.preload = "auto";
+// Ambience inside the stone; fetched only after the visitor turns sound on.
+const ambience = createAmbience(new URL("./assets/glass-orbit-ambience.mp3", import.meta.url).href);
 
 let anchors = [];
 let progress = 0;
 let scene = null;
 let loading = null;
-let soundOn = true;
+let soundOn = false; // nothing plays until the visitor chooses sound
+let insideStone = false;
 let pending = false;
 let selected = null; // { layer, index }, layer is 0-based
 // While a node is open or the stone was dragged, the scroll position it
@@ -70,11 +75,21 @@ function update() {
   cards.forEach((card, i) => {
     if (card) card.style.setProperty("--near", Math.max(0, 1 - Math.abs(f - i) * 1.4).toFixed(4));
   });
+  updateInside(f);
   if (heldAt !== null) {
     const y = window.scrollY;
     if (autoScrollUntil && (Math.abs(y - heldAt) < 2 || now() > autoScrollUntil)) autoScrollUntil = 0;
     if (!autoScrollUntil && Math.abs(y - heldAt) > RELEASE_PX) select(null);
   }
+}
+
+/** Ambience plays only while the camera is inside the stone, after the intro. */
+function updateInside(f = progress) {
+  const interior = scene ? journeyState(f).interior : 0;
+  const introOver = !root.classList.contains("awaiting-enter") && !root.classList.contains("intro-pending");
+  // A little hysteresis so a stop right at the surface does not flicker.
+  insideStone = introOver && interior > (insideStone ? 0.4 : 0.6);
+  ambience.setInside(insideStone);
 }
 
 function schedule() {
@@ -174,12 +189,14 @@ function select(layer, index, { scroll = false } = {}) {
   if (layer === null || !nodeUI[layer]) {
     selected = null;
     heldAt = null;
+    ambience.setLowered(false);
     scene?.select(null); // the stone eases back to the angle for this scroll position
     return;
   }
   const ui = nodeUI[layer];
   const node = ui.nodes[index];
   selected = { layer, index };
+  ambience.setLowered(true); // a story is open: the ambience steps back
   ui.heading.textContent = node.name;
   ui.text.textContent = node.text || "Details coming soon.";
   ui.text.classList.toggle("is-placeholder", !node.text);
@@ -238,8 +255,10 @@ const nodeLayers = buildNodes();
 
 /* ---------- Sound ---------- */
 
+/** One control for both sounds: the landing clink and the ambience. */
 function setSound(on) {
   soundOn = on;
+  ambience.setEnabled(on);
   soundToggle.setAttribute("aria-pressed", String(on));
   soundToggle.querySelector(".sound-label").textContent = on ? "Sound on" : "Sound off";
   soundToggle.setAttribute("aria-label", on ? "Mute sound" : "Turn sound on");
@@ -252,8 +271,9 @@ function playClink() {
   clink.play().catch(() => setSound(false));
 }
 
-/** Called inside the Enter click so the later landing sound is allowed (incl. iOS). */
+/** Called inside a click so later sound is allowed (incl. iOS). */
 function unlockSound() {
+  ambience.unlock();
   clink.muted = true;
   clink.play().then(() => {
     clink.pause();
@@ -262,9 +282,11 @@ function unlockSound() {
   }, () => { clink.muted = false; });
 }
 
+setSound(false);
 soundToggle.addEventListener("click", () => {
+  // Turning sound on inside the stone fades the ambience in; no clink replay.
+  if (!soundOn) unlockSound();
   setSound(!soundOn);
-  if (soundOn) playClink();
 });
 
 /* ---------- 3D lifecycle ---------- */
@@ -276,6 +298,7 @@ function showStatic(message) {
   root.classList.remove("awaiting-enter", "intro-pending", "is-3d");
   document.body.classList.remove("is-3d");
   soundToggle.hidden = true;
+  updateInside();
   startButton.hidden = !motion.matches;
   status.textContent = message;
 }
@@ -314,20 +337,28 @@ function start() {
   return loading;
 }
 
-async function enter() {
-  unlockSound();
+async function enter(withSound) {
+  silentButton?.removeEventListener("click", enterSilently);
+  enterButton.removeEventListener("click", enterWithSound);
+  if (withSound) unlockSound();
+  setSound(withSound); // "Enter silently" runs the same experience with no audio
   root.classList.remove("awaiting-enter"); // the question fades; the screen stays white
   await start();
   if (!scene) return; // static page already shown
   if (window.scrollY > 8) {
     root.classList.remove("intro-pending");
+    updateInside();
     return;
   }
   await scene.playIntro(playClink); // fall, land, sound, then a pause on the stone alone
   root.classList.remove("intro-pending"); // studio, header and title fade in
+  updateInside();
 }
 
-enterButton.addEventListener("click", enter, { once: true });
+const enterWithSound = () => enter(true);
+const enterSilently = () => enter(false);
+enterButton.addEventListener("click", enterWithSound);
+silentButton?.addEventListener("click", enterSilently);
 startButton.addEventListener("click", () => start());
 
 motion.addEventListener("change", () => {
@@ -336,6 +367,7 @@ motion.addEventListener("change", () => {
 });
 
 window.addEventListener("scroll", schedule, { passive: true });
+document.addEventListener("visibilitychange", () => ambience.setHidden(document.hidden));
 window.addEventListener("resize", measure, { passive: true });
 window.addEventListener("pageshow", measure);
 wide.addEventListener("change", measure);
@@ -364,5 +396,8 @@ if (motion.matches) {
 } else if (root.classList.contains("awaiting-enter")) {
   start(); // load behind the question so the drop starts right after "Yes"
 } else {
-  start().then(() => root.classList.remove("intro-pending"));
+  start().then(() => {
+    root.classList.remove("intro-pending");
+    updateInside();
+  });
 }
