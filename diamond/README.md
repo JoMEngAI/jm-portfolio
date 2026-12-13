@@ -33,18 +33,33 @@ always looks the same. Only the intro and the small cursor tilt are time-based.
 
 ## Layer nodes (content goes in `content.js`)
 
-Each layer lists its nodes in the card on the right (chips at the bottom on
-phones) and shows them as glowing dots on that layer's diamond. Clicking a
-link or a dot turns the stone until that node faces the viewer and opens its
-text in the card; **← All of layer NN** goes back. Mouse users can drag the
-stone while paused. Leaving the layer closes the node and eases the stone
-back, so a scroll position always looks the same.
+`content.js` holds all 39 nodes from Joseph's Nodes sheet, in sheet order:
+`id`, `layer`, `name`, `position`, `text`, three `skills`, optional `link`.
+Only `ACTIVE_LAYERS` (1–4 for now) are live; the rest wait for activation.
 
-Positions are a tier plus a clock hour, looking down on the top of the
-stone (12 = far side, 6 = facing you): `table center`, `table 1–12`,
-`crown 1–12`, `girdle 1–12`, `pavilion 1–12`, `culet`. Open `/?positions`
-(or `/?positions&at=N`) to see all 50 labelled on a layer. A bad position
-is skipped with a console warning, and `test_nodes.py` fails on it.
+- Each live layer lists its nodes as buttons in the card (chips below the
+  diamond on phones) and shows them as dots on that layer's diamond while
+  the scroll is paused there.
+- Choosing a node from either place turns the stone to face it, pulses the
+  dot once and opens the story, followed by one bullet:
+  "Skills demonstrated: a · b · c". **← Back to layer NN** returns to the list
+  and eases the stone back to the angle for the current scroll position.
+- Mouse drag inspects the stone without changing the chapter. As soon as
+  normal scrolling resumes (40 px), the story closes and the scroll takes
+  control again.
+- Reduced motion opens the story without turning or pulsing. Without WebGL
+  the list and stories still work; without JavaScript, index.html carries a
+  plain copy of each live layer's stories. After editing `content.js`, run
+  `uv run --no-project --with quickjs python diamond/tools/build_fallback.py`
+  (a test fails if the copy is stale).
+
+Positions are proposals, written as in the sheet ("Crown, 12 o’clock",
+"Table, center", "Culet, point"), looking down on the top of the stone
+(12 = far side, 6 = facing you). Each snaps to a real corner of the cut: 8
+table corners, 16 crown corners, 48 girdle points (every hour is exact) and
+16 pavilion corners; ties go clockwise. `/?positions&at=N` labels every
+corner on layer N with the names that land there ("≈" = snapped) and names
+the live nodes. It is review-only and never shown otherwise.
 
 ## Rendering
 
@@ -85,11 +100,14 @@ PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with quickjs python -m unittest 
 ```
 
 `test_scroll.py` covers the journey mapping and holds; `test_nodes.py` covers
-positions and validates `content.js`; `test_loading.py` runs the real
-`main.js` controller against a fake DOM (question screen, intro, sound,
-holds, reduced motion, failure, context loss). QuickJS is test-only.
+anchors, validates `content.js` against the sheet's rules and checks the
+index.html copy is current; `test_loading.py` runs the real `main.js`
+controller against a fake DOM (question screen, intro, sound, holds, node
+stories, release on scroll, reduced motion, failure, context loss). QuickJS is
+test-only.
 
 ## Deferred
 
 - Narrative copy for Layers 05–08 (headings only for now).
-- Node text, links and final positions (Joseph is supplying them).
+- Activating nodes for Layers 05–08 (content is already loaded).
+- Approving each node's snapped position in the `?positions` review.
