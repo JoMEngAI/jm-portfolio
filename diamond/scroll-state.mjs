@@ -56,13 +56,24 @@ export function progressAt(scrollY, anchors) {
 /**
  * Pause at every stop: within HOLD of a stop the journey stays exactly at that
  * stop, and the camera only travels in the middle of each scroll segment.
+ * Leaving and entering a pause is eased (speed ramps up over the first EASE
+ * of the travel and down over the last), so motion never starts or stops at
+ * full speed in a single frame.
  */
 export const HOLD = 0.25;
+export const EASE = 0.25;
+export function easeTravel(u, ease = EASE) {
+  u = clamp(u, 0, 1);
+  const k = 2 * ease * (1 - ease);
+  if (u < ease) return (u * u) / k;
+  if (u > 1 - ease) return 1 - ((1 - u) * (1 - u)) / k;
+  return (u - ease / 2) / (1 - ease);
+}
 export function holdAt(f, hold = HOLD) {
   if (!Number.isFinite(f)) throw new RangeError("Stop index must be finite.");
   const i = Math.floor(f);
   const t = f - i;
-  return i + clamp((t - hold) / (1 - 2 * hold), 0, 1);
+  return i + easeTravel((t - hold) / (1 - 2 * hold));
 }
 
 /** 1 while paused on a stop, easing to 0 as the camera starts to travel. */

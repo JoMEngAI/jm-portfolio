@@ -90,6 +90,20 @@ class JourneyMapping(unittest.TestCase):
         values = [self.call(f"holdAt({k / 100})") for k in range(0, 901)]
         self.assertEqual(values, sorted(values))  # never moves backwards
 
+    def test_motion_eases_into_and_out_of_each_pause(self):
+        # Regression: travel used to start at full speed the frame after a
+        # pause ended (a visible jolt in the stone's turn and the card fade).
+        step = 0.001
+        values = [self.call(f"holdAt({k * step})") for k in range(0, 2001)]
+        speeds = [(b - a) / step for a, b in zip(values, values[1:])]
+        self.assertLess(max(speeds), 2 / (1 - self.call("EASE")) + 0.01)  # no spikes anywhere
+        for stop in (0, 1):
+            for edge in (stop + 0.25, stop + 0.75):
+                k = round(edge / step)
+                with self.subTest(edge=edge):
+                    self.assertLess(max(abs(s) for s in speeds[k - 3:k + 3]), 0.1)  # ~still at the edge (was 2)
+        self.assertAlmostEqual(self.call("easeTravel(0.5)"), 0.5)
+
     def test_paused_only_near_a_stop(self):
         self.assertEqual(self.call("pausedAt(3)"), 1)
         self.assertEqual(self.call("pausedAt(3.5)"), 0)

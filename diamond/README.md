@@ -30,11 +30,15 @@ paths relative (works under a GitHub Pages subpath).
 
 Scroll position alone determines the camera and layer state
 (`scroll-state.mjs`), so scrolling back reverses exactly and the same position
-always looks the same. Only the intro and the small cursor tilt are time-based.
+always looks the same. Leaving and arriving at each pause is eased, so motion
+never starts at full speed in one frame. Scroll anchors are measured with the
+layout viewport (`clientHeight`), not `innerHeight`, so a phone's address bar
+sliding in or out mid-swipe does not move the journey. Only the intro and the small cursor tilt are time-based.
 
 ## Layer nodes (content goes in `content.js`)
 
-`content.js` holds all 39 nodes from Joseph's Nodes sheet, in sheet order:
+`content.js` holds 40 nodes: the 39 from Joseph's Nodes sheet, in sheet order,
+plus the CSCP node on Layer 5 (added later, right after the Medline rotations):
 `id`, `layer`, `name`, `position`, `text`, three `skills`, optional `link`.
 `ACTIVE_LAYERS` lists the live layers (all eight). Page headings use the
 sheet's layer names; the page keeps its own layer colours.
@@ -94,17 +98,28 @@ the live nodes. It is review-only and never shown otherwise.
   page and remove the question screen. If the page script never starts, the
   question screen is removed after 6 s.
 - One Sound on/off control in the header covers both sounds: the landing
-  clink and the "Glass Orbit" ambience (`assets/glass-orbit-ambience.mp3`,
-  Joseph's 30 s stereo mix, used unchanged). The ambience is one Web Audio
-  loop (gapless; `ambience.js` finds the true start if a browser keeps the
-  MP3 encoder delay). It fades in over 1 s when the camera is inside the
-  stone (the journey's `interior` state, after the intro), out over 1.5 s
-  when it pulls back out, drops to a lower level while a story is open, and
-  goes silent in a hidden tab. While silent the loop is paused, never
-  restarted. Turning sound on inside the stone fades the ambience in without
+  clink and the "Glass Orbit" ambience (`assets/glass-orbit-ambience.wav`,
+  Joseph's final 30 s stereo WAV, used unchanged, exactly 30.000 s). The
+  ambience is one gapless Web Audio loop of the whole file, fetched only
+  after the visitor chooses sound. It fades in over 1 s when the camera is
+  inside the stone (the journey's `interior` state, after the intro), out
+  over 1.5 s when it pulls back out, drops to a lower level while a story is
+  open, and goes silent in a hidden tab. While silent the loop keeps running
+  at zero volume (iPhone only resumes audio inside a tap), so it is never
+  restarted; after an iOS interruption the next tap resumes it. On iPhone,
+  "Yes, with sound" also asks Safari for playback audio, so the ambience is
+  heard with the silent switch on, like the clink. Turning sound on inside
+  the stone fades the ambience in without
   replaying the clink. If the browser blocks the clink, the control switches
   to "off". Without Web Audio, or if the file fails to load, the page simply
   stays quiet. Reduced motion and the static site never play sound.
+
+## Releasing (cache version)
+
+GitHub Pages lets phones keep files for 10 minutes, which can mix old and new
+files right after a push. Every local stylesheet/module link carries the same
+`?v=` version (index.html, `main.js` imports, `scene.js` imports). Change it
+everywhere in one go before each push; a test checks they all match.
 
 ## Review links
 
@@ -119,7 +134,8 @@ PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with quickjs python -m unittest 
 ```
 
 `test_ambience.py` drives `ambience.js` with a fake Web Audio API (one source
-started once, fades, lowering, rapid toggles, failed loads, loop start).
+started once, fades, lowering, rapid toggles, iPhone playback request,
+wake after interruption, failed loads) and checks the cache versions match.
 `test_scroll.py` covers the journey mapping and holds; `test_nodes.py` covers
 anchors, validates `content.js` against the sheet's rules and checks the
 index.html copy is current; `test_loading.py` runs the real `main.js`

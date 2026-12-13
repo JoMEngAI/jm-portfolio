@@ -1,6 +1,6 @@
 import * as THREE from "./vendor/three.module.min.js";
-import { LAYER_COLORS, SHELL_SCALES, journeyState, pausedAt } from "./scroll-state.mjs";
-import { CUT } from "./nodes.mjs";
+import { LAYER_COLORS, SHELL_SCALES, journeyState, pausedAt } from "./scroll-state.mjs?v=20261213b";
+import { CUT } from "./nodes.mjs?v=20261213b";
 
 const FLOOR_Y = -1.05;
 

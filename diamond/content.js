@@ -230,6 +230,15 @@ export const NODES = Object.freeze([
     link: "",
   },
   {
+    id: "cscp",
+    layer: 5,
+    name: "Certified Supply Chain Professional (CSCP)",
+    position: "Crown, 2 o’clock",
+    text: "At Medline, I bought components, worked in production control, managed inventory, and forecasted demand for surgical kits. My CSCP gave me a way to connect those experiences and see how a decision in one part of the supply chain shows up in the next.",
+    skills: ["End-to-end supply chain management", "Inventory planning", "Demand forecasting"],
+    link: "",
+  },
+  {
     id: "sql-report",
     layer: 5,
     name: "A 30-Minute Report in One Minute",
@@ -345,8 +354,8 @@ export const NODES = Object.freeze([
     layer: 8,
     name: "Procurement Leadership at RB Global",
     position: "Table, center",
-    text: "I work with category managers on sourcing, negotiations, and executive reporting. My job is to help the team decide where to focus and what to do next.",
-    skills: ["Category management leadership", "Supplier negotiation", "Executive reporting"],
+    text: "I help category managers decide where to focus their sourcing work and how to approach negotiations. I also negotiate supplier contracts myself. That means I’m not just advising on the strategy—I’m also at the table working through terms with suppliers.",
+    skills: ["Category management leadership", "Supplier contract negotiation", "Sourcing strategy"],
     link: "",
   },
   {

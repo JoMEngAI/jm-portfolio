@@ -4,6 +4,7 @@ These are unit tests, not substitutes for real-browser WebGL checks.
 Only the ES imports are replaced; main.js control flow runs unchanged.
 """
 from pathlib import Path
+import re
 import unittest
 
 import quickjs
@@ -57,7 +58,7 @@ const window = {
   scrollTo(x, y) { this.scrollY = typeof x === "object" ? x.top : y; },
 };
 const document = {
-  documentElement: { classList: classList(), scrollHeight: 10000, style: { setProperty() {} } },
+  documentElement: { classList: classList(), scrollHeight: 10000, clientHeight: 800, style: { setProperty() {} } },
   body: { classList: classList() },
   querySelector: id => elements[id],
   querySelectorAll: selector => (selector === "[data-stop]" ? fakePanels : selector === ".nodes[data-layer]" ? boxes : []),
@@ -85,6 +86,7 @@ function createAmbience(url) {
     setInside(on) { if (on !== amb.inside) amb.insideChanges++; amb.inside = on; },
     setLowered(on) { amb.lowered = on; },
     setHidden(on) { amb.hidden = on; },
+    wake() { amb.wakes = (amb.wakes || 0) + 1; },
   };
 }
 function requestAnimationFrame(callback) { callback(); }
@@ -116,9 +118,9 @@ class Controller(unittest.TestCase):
     def setup_context(self, reduced=False, fail=False, block_sound=False, gate=True):
         self.js = quickjs.Context()
         main = (ROOT / "main.js").read_text()
-        self.assertIn('await import("./scene.js")', main)
+        self.assertRegex(main, r'await import\("\./scene\.js(\?v=[\w.-]+)?"\)')
         main = "\n".join(line for line in main.splitlines() if not line.startswith("import "))
-        main = main.replace('await import("./scene.js")', "await loadSceneForTest()")
+        main = re.sub(r'await import\("\./scene\.js[^"]*"\)', "await loadSceneForTest()", main)
         main = main.replace("import.meta.url", '"http://test/diamond/main.js"')
         for module in ("scroll-state.mjs", "nodes.mjs", "content.js"):
             self.js.eval((ROOT / module).read_text().replace("export ", ""))
@@ -187,7 +189,7 @@ class Controller(unittest.TestCase):
         self.assertFalse(self.amb("enabled"))
         self.assertEqual(self.amb("unlocks"), 0)
         self.assertEqual(self.js.eval("plays"), 0)
-        self.assertTrue(self.amb("url").endswith("assets/glass-orbit-ambience.mp3"))
+        self.assertTrue(self.amb("url").endswith("assets/glass-orbit-ambience.wav"))
 
     def test_enter_silently_runs_the_same_intro_with_no_audio(self):
         self.setup_context()
@@ -249,6 +251,11 @@ class Controller(unittest.TestCase):
         self.setup_context()
         self.js.eval("document.hidden = true; document.listeners.visibilitychange()")
         self.assertTrue(self.amb("hidden"))
+        self.js.eval("document.hidden = false; document.listeners.visibilitychange()")
+        self.assertFalse(self.amb("hidden"))
+        self.assertEqual(self.amb("wakes"), 1)  # iOS may have interrupted audio
+        self.js.eval("document.listeners.touchend()")
+        self.assertEqual(self.amb("wakes"), 2)
 
     def test_blocked_audio_turns_sound_toggle_off(self):
         self.setup_context(block_sound=True)
@@ -266,6 +273,17 @@ class Controller(unittest.TestCase):
             with self.subTest(scroll=y):
                 self.scroll_to(y)
                 self.assertAlmostEqual(self.js.eval("lastProgress"), expected, places=6)
+
+    def test_address_bar_resize_does_not_move_the_journey(self):
+        # Phone browsers change innerHeight and fire "resize" as the address
+        # bar slides away mid-swipe; the layout (and the journey) must not move.
+        self.setup_context(gate=False)
+        self.scroll_to(5600)
+        before = self.js.eval("lastProgress")
+        self.js.eval("window.innerHeight = 720; window.listeners.resize()")
+        self.drain()
+        self.scroll_to(5600)
+        self.assertEqual(self.js.eval("lastProgress"), before)
 
     def test_reduced_motion_does_not_auto_load(self):
         self.setup_context(reduced=True)

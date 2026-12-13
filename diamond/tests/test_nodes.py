@@ -75,7 +75,7 @@ class Nodes(unittest.TestCase):
 
     def test_content_matches_the_sheet_rules(self):
         nodes = self.call("NODES")
-        self.assertEqual(len(nodes), 39)
+        self.assertEqual(len(nodes), 40)
         self.assertEqual(self.call("ACTIVE_LAYERS"), list(range(1, 9)))
         self.assertEqual(sorted({n["layer"] for n in nodes}), list(range(1, 9)))
         self.assertEqual(len({n["id"] for n in nodes}), len(nodes), "node ids must be unique")
@@ -87,6 +87,15 @@ class Nodes(unittest.TestCase):
                 self.assertEqual(len(node["skills"]), 3)
                 self.assertTrue(all(s.strip() for s in node["skills"]))
                 self.assertTrue(node["link"] == "" or node["link"].startswith("https://"))
+
+    def test_closing_panel_headline_and_contact_link(self):
+        page = (Path(__file__).resolve().parents[2] / "index.html").read_text()
+        outro = page[page.index('class="panel outro"'):page.index("</section>", page.index('class="panel outro"'))]
+        self.assertIn(">More Layers, same instinct: I make the systems that work best for You</h2>", outro)
+        self.assertIn('href="assets/resume/Joseph-Mendoza-Resume.pdf" download', outro)
+        self.assertIn('href="classic.html"', outro)
+        self.assertIn('<a class="btn btn-line" href="mailto:mendozjj@umich.edu">Contact me</a>', outro)
+        self.assertEqual(page.count("mailto:"), 1)  # only on the closing panel
 
     def test_page_headings_use_the_sheet_layer_names(self):
         from html import unescape
