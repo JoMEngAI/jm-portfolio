@@ -1,11 +1,12 @@
 import * as THREE from "./vendor/three.module.min.js";
 import { LAYER_COLORS, SHELL_SCALES, journeyState, pausedAt } from "./scroll-state.mjs";
+import { CUT } from "./nodes.mjs";
 
 const FLOOR_Y = -1.05;
 
 /* ---------- Geometry: a round brilliant cut built from rings ---------- */
 
-function ring(count, radius, y, offset = 0) {
+function ring({ count, r: radius, y, offset = 0 }) {
   return Array.from({ length: count }, (_, i) => {
     const a = offset + (i / count) * Math.PI * 2;
     return { a, p: [Math.cos(a) * radius, y, Math.sin(a) * radius] };
@@ -47,24 +48,23 @@ function fan(center, ringPts, out, upward) {
 }
 
 function brilliantGeometry() {
-  // Proportions follow a round brilliant: ~57% table, ~16% crown, ~43% pavilion.
-  const s = Math.PI / 8;
-  const table = ring(8, 0.57, 0.33, 0);
-  const star = ring(8, 0.76, 0.245, s);
-  const bezel = ring(16, 0.9, 0.12, s / 2);
-  const girdleTop = ring(48, 1, 0.016, 0);
-  const girdleBottom = ring(48, 1, -0.016, 0);
-  const lowerGirdle = ring(16, 0.62, -0.34, s / 2);
-  const pavilion = ring(8, 0.26, -0.66, s);
+  // The rings are shared with nodes.mjs so node anchors sit on real corners.
+  const table = ring(CUT.table);
+  const star = ring(CUT.star);
+  const bezel = ring(CUT.bezel);
+  const girdleTop = ring(CUT.girdleTop);
+  const girdleBottom = ring(CUT.girdleBottom);
+  const lowerGirdle = ring(CUT.lowerGirdle);
+  const pavilion = ring(CUT.pavilion);
   const v = [];
-  fan([0, 0.33, 0], table, v, true);
+  fan(CUT.top, table, v, true);
   zip(table, star, v);
   zip(star, bezel, v);
   zip(bezel, girdleTop, v);
   zip(girdleTop, girdleBottom, v);
   zip(girdleBottom, lowerGirdle, v);
   zip(lowerGirdle, pavilion, v);
-  fan([0, -0.86, 0], pavilion, v, false);
+  fan(CUT.culet, pavilion, v, false);
   // Wind every triangle counter-clockwise from outside so front/back culling is reliable.
   for (let t = 0; t < v.length; t += 9) {
     const [ax, ay, az, bx, by, bz, cx, cy, cz] = v.slice(t, t + 9);
@@ -368,8 +368,9 @@ const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
  * @param onFailure    called if the GPU context is lost
  * @param overlay      element for the clickable node dots (HTML, so they stay crisp and focusable)
  * @param onNodeClick  (layerIndex, nodeIndex) => void
+ * @param onInspect    called when the visitor starts dragging the stone
  */
-export function createScene(mount, onFailure, { overlay = null, onNodeClick = () => {} } = {}) {
+export function createScene(mount, onFailure, { overlay = null, onNodeClick = () => {}, onInspect = null } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -534,6 +535,7 @@ export function createScene(mount, onFailure, { overlay = null, onNodeClick = ()
   let guide = null; // [[name, point]] for the ?positions review map
   let selected = null; // { layer, index }
   let autoFace = false;
+  let inspecting = false; // turned by drag; holds until main.js releases it
   let turn = 0;
   const drag = { active: false, x: 0, id: null };
   const proj = new THREE.Vector3();
@@ -595,6 +597,8 @@ export function createScene(mount, onFailure, { overlay = null, onNodeClick = ()
     drag.x = event.clientX;
     drag.id = event.pointerId;
     autoFace = false;
+    inspecting = true;
+    onInspect?.();
     mount.setPointerCapture?.(event.pointerId);
     mount.classList.add("is-dragging");
   };
@@ -626,11 +630,12 @@ export function createScene(mount, onFailure, { overlay = null, onNodeClick = ()
     pointer.x += (pointer.tx - pointer.x) * 0.06;
     pointer.y += (pointer.ty - pointer.y) * 0.06;
 
-    // Paused on a layer: turn to the chosen node or by drag. Travelling: ease back,
-    // so the same scroll position always shows the same view.
+    // Paused on a layer: turn to the chosen node, or hold where a drag left it.
+    // Otherwise ease back, so the same scroll position always shows the same view.
     const paused = pausedAt(progress);
-    if (paused < 0.5 && !drag.active) turn += wrapAngle(-turn) * 0.06;
-    else faceSelected();
+    if (drag.active) { /* the drag sets the turn */ }
+    else if (paused >= 0.5 && selected && autoFace) faceSelected();
+    else if (paused < 0.5 || !inspecting) turn += wrapAngle(-turn) * 0.06;
 
     // Stone pose: rest on the floor -> upright and centred for the dive.
     uprightQ.setFromEuler(euler.set(0.42, s.spin + turn * s.upright, 0.05, "YXZ"));
@@ -749,21 +754,26 @@ export function createScene(mount, onFailure, { overlay = null, onNodeClick = ()
 
   return {
     setProgress(f) { progress = f; },
-    /** layers[j] = [{ label, point: [x, y, z] }] in unit-stone coordinates. */
+    /** layers[j] = [{ name, point: [x, y, z] }] in unit-stone coordinates. */
     setNodes(layers) {
       nodeSets.forEach(clearNodes);
       nodeSets = SHELL_SCALES.map((_, j) => (layers[j] || []).map((node, i) => {
-        const dot = makeDot(j, node.point, node.label, "is-node");
+        const dot = makeDot(j, node.point, node.name, "is-node");
         dot.el.addEventListener("click", () => onNodeClick(j, i));
         return dot;
       }));
     },
-    /** Turn the stone until this node faces the viewer; null clears. */
-    select(layer, index) {
+    /**
+     * Highlight a node and (unless turn is false, e.g. reduced motion) turn the
+     * stone until it faces the viewer. null clears the selection and any drag,
+     * and the stone eases back to the angle for the current scroll position.
+     */
+    select(layer, index, { turn: rotate = true } = {}) {
       selected = layer === null ? null : { layer, index };
-      autoFace = !!selected;
+      autoFace = !!selected && rotate;
+      inspecting = !!selected && !rotate;
     },
-    /** Review aid: label every available position ([name, point] pairs). */
+    /** Review aid: label every corner a position name can land on ([label, point] pairs). */
     showPositions(list) { guide = list; },
     setLayout(next) { layout = next; },
     playIntro(onImpact) {
