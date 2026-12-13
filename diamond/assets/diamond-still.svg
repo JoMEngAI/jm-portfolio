@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" role="img" aria-labelledby="title desc">
+  <title id="title">Engineering disciplines, cut as a diamond</title>
+  <desc id="desc">An original assembled faceted diamond cutaway. Four nested blue, emerald, titanium, and copper layers sit inside a graphite body with brushed-metal edges.</desc>
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6ddd6"/>
+      <stop offset=".16" stop-color="#66716d"/>
+      <stop offset=".38" stop-color="#303a36"/>
+      <stop offset=".58" stop-color="#abb4ac"/>
+      <stop offset=".76" stop-color="#454e49"/>
+      <stop offset="1" stop-color="#c1c9c0"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#5a635e"/>
+      <stop offset=".48" stop-color="#252c29"/>
+      <stop offset="1" stop-color="#161c1a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#86b5ff"/>
+      <stop offset=".5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#174caa"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#67e0b8"/>
+      <stop offset=".5" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#087759"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e4e9ed"/>
+      <stop offset=".5" stop-color="#B8C2CC"/>
+      <stop offset="1" stop-color="#798692"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f4ae7f"/>
+      <stop offset=".5" stop-color="#D97745"/>
+      <stop offset="1" stop-color="#984828"/>
+    </linearGradient>
+    <pattern id="brushed" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path d="M0 1h16M0 7h16M0 13h16" stroke="#dce1d9" stroke-opacity=".11" stroke-width=".7"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="15"/>
+      <feOffset dy="22"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".46"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)" stroke-linejoin="round">
+    <!-- Brushed, faceted alloy envelope -->
+    <path d="M360 72 562 146 631 283 565 493 360 605 155 493 89 283 158 146Z" fill="url(#shell)" stroke="#d8ded7" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M360 72 562 146 631 283 360 264Z" fill="#303936" stroke="#c2cbc3" stroke-opacity=".47"/>
+    <path d="m360 72 2 192-207-118Z" fill="#69736e" stroke="#d4dbd3" stroke-opacity=".55"/>
+    <path d="m158 146 202 118-271 19Z" fill="#29312e" stroke="#d4dbd3" stroke-opacity=".45"/>
+    <path d="m562 146 69 137-269-19Z" fill="#4a544f" stroke="#d4dbd3" stroke-opacity=".45"/>
+    <path d="m89 283 271-19-205 229Z" fill="#1d2421" stroke="#c1cbc3" stroke-opacity=".48"/>
+    <path d="m631 283-66 210-205-229Z" fill="#222a27" stroke="#c1cbc3" stroke-opacity=".48"/>
+    <path d="m155 493 205-229v341Z" fill="#3f4944" stroke="#d6ddd5" stroke-opacity=".55"/>
+    <path d="m565 493-205-229v341Z" fill="#303a35" stroke="#d6ddd5" stroke-opacity=".55"/>
+    <path d="M360 72 562 146 631 283 565 493 360 605 155 493 89 283 158 146Z" fill="url(#brushed)" opacity=".46"/>
+    <!-- Discipline layers, inset as a single nested cutaway -->
+    <path d="m360 144 152 57 51 101-50 158-153 83-153-83-50-158 51-101Z" fill="url(#face)" stroke="#d1d8d0" stroke-opacity=".64" stroke-width="2"/>
+    <path d="m360 144 152 57 51 101-203-13Z" fill="#3c4641" stroke="#aab5ad" stroke-opacity=".5"/>
+    <path d="m360 144 1 145-204-13 51-75Z" fill="#55605a" stroke="#aab5ad" stroke-opacity=".45"/>
+    <path d="m563 302-50 158-152-171Z" fill="#1b221f" stroke="#aab5ad" stroke-opacity=".5"/>
+    <path d="m207 460 153-171v254Z" fill="#333c37" stroke="#aab5ad" stroke-opacity=".45"/>
+    <path d="m512 460-152-171v254Z" fill="#252d29" stroke="#aab5ad" stroke-opacity=".45"/>
+    <!-- Copper outside, then titanium, emerald, and blueprint-blue core. -->
+    <path d="m360 185 111 42 37 74-148-8Z" fill="url(#copper)" stroke="#ffd1b4" stroke-opacity=".72" stroke-width="1.6"/>
+    <path d="m360 185 1 108-148 8 37-74Z" fill="#ba6039" stroke="#ffd1b4" stroke-opacity=".64"/>
+    <path d="m508 301-36 113-111-121Z" fill="#984b2b" stroke="#ffd1b4" stroke-opacity=".58"/>
+    <path d="m249 414 112-121v178Z" fill="#c96a3d" stroke="#ffd1b4" stroke-opacity=".58"/>
+    <path d="m472 414-111-121v178Z" fill="#e28a56" stroke="#ffd1b4" stroke-opacity=".53"/>
+    <path d="m361 224 78 29 26 52-104-6Z" fill="url(#silver)" stroke="#f1f4f5" stroke-opacity=".8" stroke-width="1.5"/>
+    <path d="m361 224 0 75-104 6 26-52Z" fill="#9aa6b1" stroke="#f1f4f5" stroke-opacity=".72"/>
+    <path d="m465 305-26 80-78-86Z" fill="#7d8995" stroke="#f1f4f5" stroke-opacity=".58"/>
+    <path d="m283 385 78-86v127Z" fill="#abb7c1" stroke="#f1f4f5" stroke-opacity=".6"/>
+    <path d="m439 385-78-86v127Z" fill="#8e9aa5" stroke="#f1f4f5" stroke-opacity=".62"/>
+    <path d="m361 252 53 20 17 34-70-4Z" fill="url(#green)" stroke="#b2f2da" stroke-opacity=".85" stroke-width="1.4"/>
+    <path d="m361 252 0 50-70 4 17-34Z" fill="#0f9d72" stroke="#b2f2da" stroke-opacity=".67"/>
+    <path d="m431 306-17 54-53-58Z" fill="#0b805d" stroke="#b2f2da" stroke-opacity=".68"/>
+    <path d="m308 360 53-58v86Z" fill="#087657" stroke="#b2f2da" stroke-opacity=".67"/>
+    <path d="m414 360-53-58v86Z" fill="#12ae7f" stroke="#b2f2da" stroke-opacity=".68"/>
+    <path d="m361 269 34 13 11 22-45-2Z" fill="url(#blue)" stroke="#b4d0ff" stroke-opacity=".9" stroke-width="1.3"/>
+    <path d="m361 269 0 33-45 2 11-22Z" fill="#2368d0" stroke="#b4d0ff" stroke-opacity=".76"/>
+    <path d="m406 304-11 35-34-37Z" fill="#205bbb" stroke="#b4d0ff" stroke-opacity=".72"/>
+    <path d="m327 339 34-37v55Z" fill="#174f9f" stroke="#b4d0ff" stroke-opacity=".75"/>
+    <path d="m395 339-34-37v55Z" fill="#286fdd" stroke="#b4d0ff" stroke-opacity=".75"/>
+    <path d="M360 72v533M89 283l542 0M158 146l407 347M562 146 155 493" fill="none" stroke="#e0e5dd" stroke-opacity=".18" stroke-width="1"/>
+  </g>
+  <g fill="#c7cec6" opacity=".7">
+    <circle cx="89" cy="283" r="3"/><circle cx="631" cy="283" r="3"/>
+    <circle cx="360" cy="72" r="3"/><circle cx="360" cy="605" r="3"/>
+  </g>
+</svg>
