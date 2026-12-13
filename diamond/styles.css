@@ -269,6 +269,7 @@ h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; }
   position: sticky;
   top: 0;
   min-height: 100vh;
+  min-height: 100svh; /* the visible screen; iOS counts 100vh behind its toolbar */
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -475,6 +476,43 @@ h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; }
   .nav-icon { width: 32px; height: 32px; }
   .card p:not(.card-kicker) { font-size: .95rem; }
   .still { width: 70vw; }
+}
+
+/* ---------- Phone bottom sheet (main.js adds .has-sheet; no JS = always open) ---------- */
+.sheet-toggle { display: none; }
+@media (max-width: 760px) {
+  .chapter-inner { padding-bottom: calc(4vh + .6rem + env(safe-area-inset-bottom, 0px)); }
+  .has-sheet .card { padding-right: 3.9rem; }
+  .has-sheet .sheet-toggle {
+    position: absolute;
+    top: .8rem; right: .8rem;
+    display: grid;
+    place-items: center;
+    width: 40px; height: 40px;
+    padding: 0;
+    border: 1px solid rgba(29,34,36,.25);
+    border-radius: 50%;
+    background: rgba(255,255,255,.65);
+    cursor: pointer;
+  }
+  .has-sheet .sheet-toggle::before {
+    content: "";
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 8px solid var(--ink);
+    transform: translateY(-1px);
+    transition: transform .3s var(--ease);
+  }
+  .sheet-open .sheet-toggle::before { transform: translateY(1px) rotate(180deg); }
+  /* Closed: a slim strip (title + one preview line) so swipes move the page. */
+  .has-sheet:not(.sheet-open) .card { max-height: none; overflow: hidden; cursor: pointer; padding-top: 1rem; padding-bottom: 1rem; }
+  .has-sheet:not(.sheet-open) .card-kicker,
+  .has-sheet:not(.sheet-open) .card .nodes { display: none; }
+  .has-sheet:not(.sheet-open) .card h2 { font-size: 1.3rem; }
+  .has-sheet:not(.sheet-open) .card > p:not(.card-kicker) { margin-top: .3rem; -webkit-line-clamp: 1; font-size: .9rem; }
+  /* Open: room for the paragraph, the node chips and a story. */
+  .sheet-open .card { max-height: 70vh; max-height: 70svh; }
+  .sheet-open .card > p:not(.card-kicker) { -webkit-line-clamp: unset; display: block; }
 }
 
 /* ?at=N review links render final states immediately. */

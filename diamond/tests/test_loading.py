@@ -213,6 +213,30 @@ class Controller(unittest.TestCase):
         self.assertEqual(names, '["Architectural Drafting at McKee","Autodesk AutoCAD Certified User","Model Councilman",'
                                 '"Model Assemblyman","Internship with Senator Andrew J. Lanza","SkillsUSA New York State President"]')
 
+    def test_phone_sheet_starts_closed_and_remembers_the_choice(self):
+        self.setup_context()
+        self.assertTrue(self.root_has("has-sheet"))
+        self.assertFalse(self.root_has("sheet-open"))
+        self.assertEqual(self.js.eval("sheetToggles.length"), 8)
+        self.assertEqual(self.ev("sheetToggles.map(b => b.attrs['aria-expanded'])"), '[' + ','.join(['"false"'] * 8) + ']')
+        self.js.eval("sheetToggles[2].listeners.click()")
+        self.assertTrue(self.root_has("sheet-open"))
+        # One choice for every layer.
+        self.assertEqual(self.ev("sheetToggles.map(b => b.attrs['aria-expanded'])"), '[' + ','.join(['"true"'] * 8) + ']')
+        self.js.eval("sheetToggles[5].listeners.click()")
+        self.assertFalse(self.root_has("sheet-open"))
+
+    def test_opening_a_node_opens_the_sheet_and_closing_it_closes_the_story(self):
+        self.setup_context(gate=False)
+        self.drain()
+        self.js.eval("sceneOptions.onNodeClick(0, 1)")
+        self.assertTrue(self.root_has("sheet-open"))
+        self.assertFalse(self.js.eval(f"{self.DETAIL1}.hidden"))
+        self.js.eval("sheetToggles[0].listeners.click()")
+        self.assertFalse(self.root_has("sheet-open"))
+        self.assertTrue(self.js.eval(f"{self.DETAIL1}.hidden"))
+        self.assertTrue(self.js.eval("selections[selections.length - 1] === null"))  # stone eases back
+
     def open_node(self, i):
         self.js.eval(f"{self.BUTTONS1}[{i}].listeners.click()")
         self.scroll_to(self.js.eval("window.scrollY"))  # our own smooth scroll arrives

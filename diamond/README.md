@@ -48,6 +48,12 @@ sheet's layer names; the page keeps its own layer colours.
 - Mouse drag inspects the stone without changing the chapter. As soon as
   normal scrolling resumes (40 px), the story closes and the scroll takes
   control again.
+- On phones each card is a bottom sheet. It starts closed as a strip with the
+  title and one preview line, so swipes move the page; the round ▲ button (or
+  tapping the strip) opens it to 70% of the screen with the paragraph, node
+  chips and stories. The visitor's open/closed choice carries to the next
+  layers. Tapping a dot opens it; closing it closes any open story. Desktop
+  and no-JavaScript visitors always see the full card.
 - Reduced motion opens the story without turning or pulsing. Without WebGL
   the list and stories still work; without JavaScript, index.html carries a
   plain copy of each live layer's stories. After editing `content.js`, run
@@ -92,7 +98,8 @@ the live nodes. It is review-only and never shown otherwise.
 ## Review links
 
 `?at=N` opens at stop N with no question or intro (0 hero, 1–8 layers,
-9 "now"), e.g. `/?at=4`. `?positions` shows the position map.
+9 "now"), e.g. `/?at=4`. `?positions` shows the position map. `&sheet` opens
+the phone panel.
 
 ## Tests
 
