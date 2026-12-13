@@ -32,6 +32,10 @@ let selected = null; // { layer, index }, layer is 0-based
 let heldAt = null;
 let autoScrollUntil = 0;
 const RELEASE_PX = 40;
+// Phones: each layer's card is a bottom sheet, closed to a title strip by
+// default. The visitor's open/closed choice carries over to later layers.
+let sheetOpen = false;
+const sheetToggles = [];
 
 /* ---------- Scroll -> journey progress ---------- */
 
@@ -186,6 +190,7 @@ function select(layer, index, { scroll = false } = {}) {
   ui.buttons[index].setAttribute("aria-current", "true");
   ui.card.classList.add("is-detail");
   ui.detail.hidden = false;
+  if (!sheetOpen) setSheet(true); // a tapped dot shows its story on phones
   // Reduced motion: open the story without spinning the stone.
   scene?.select(layer, index, { turn: !motion.matches });
   heldAt = window.scrollY;
@@ -197,6 +202,38 @@ function select(layer, index, { scroll = false } = {}) {
   ui.detail.querySelector(".node-back").focus({ preventScroll: true });
 }
 
+/* ---------- Phone bottom sheet ---------- */
+
+function setSheet(open) {
+  sheetOpen = open;
+  root.classList.toggle("sheet-open", open);
+  sheetToggles.forEach(button => {
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "Show less" : "Show more about this layer");
+  });
+}
+
+function buildSheets() {
+  root.classList.add("has-sheet"); // without JavaScript the cards stay fully open
+  cards.forEach(card => {
+    if (!card) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sheet-toggle";
+    button.addEventListener("click", event => {
+      event?.stopPropagation?.();
+      if (sheetOpen && selected) select(null);
+      setSheet(!sheetOpen);
+    });
+    card.append(button);
+    sheetToggles.push(button);
+    // The whole closed strip opens it too (phones only; desktop never collapses).
+    card.addEventListener("click", () => { if (!sheetOpen && !wide.matches) setSheet(true); });
+  });
+  setSheet(false);
+}
+
+buildSheets();
 const nodeLayers = buildNodes();
 
 /* ---------- Sound ---------- */
@@ -316,6 +353,7 @@ if (motion.matches) {
 } else if (reviewStop !== null) {
   root.classList.add("review");
   if (params.get("positions") !== null) root.classList.add("show-positions");
+  if (params.get("sheet") !== null) setSheet(true); // phone panel open
   root.classList.remove("awaiting-enter", "intro-pending");
   start().then(() => {
     if (params.get("positions") !== null) scene?.showPositions(reviewAnchors().map(a => [a.label, a.point]));
