@@ -388,6 +388,11 @@ h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; }
 .outro-copy { max-width: 42rem; }
 .outro h2 { margin: 0; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.08; }
 .outro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.8rem; }
+.outro-actions .btn { justify-content: center; }
+@media (max-width: 480px) {
+  /* Phones: one full-width, easy-to-tap button per row. */
+  .outro-actions { flex-direction: column; align-items: stretch; max-width: 20rem; margin-left: auto; margin-right: auto; }
+}
 .btn {
   display: inline-flex;
   align-items: center;

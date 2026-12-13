@@ -47,7 +47,11 @@ const sheetToggles = [];
 const now = () => (window.performance ? performance.now() : Date.now());
 
 function measure() {
-  const vh = window.innerHeight;
+  // The layout viewport, not innerHeight: phone browsers change innerHeight
+  // (and fire "resize") as the address bar slides in and out during a swipe,
+  // while the page layout stays put. Measuring with it moved every anchor
+  // ~40 px mid-swipe and made the camera jump.
+  const vh = document.documentElement.clientHeight || window.innerHeight;
   const max = Math.max(0, document.documentElement.scrollHeight - vh);
   const raw = panels.map((panel, i) => {
     if (i === 0) return 0;

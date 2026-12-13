@@ -30,11 +30,15 @@ paths relative (works under a GitHub Pages subpath).
 
 Scroll position alone determines the camera and layer state
 (`scroll-state.mjs`), so scrolling back reverses exactly and the same position
-always looks the same. Only the intro and the small cursor tilt are time-based.
+always looks the same. Leaving and arriving at each pause is eased, so motion
+never starts at full speed in one frame. Scroll anchors are measured with the
+layout viewport (`clientHeight`), not `innerHeight`, so a phone's address bar
+sliding in or out mid-swipe does not move the journey. Only the intro and the small cursor tilt are time-based.
 
 ## Layer nodes (content goes in `content.js`)
 
-`content.js` holds all 39 nodes from Joseph's Nodes sheet, in sheet order:
+`content.js` holds 40 nodes: the 39 from Joseph's Nodes sheet, in sheet order,
+plus the CSCP node on Layer 5 (added later, right after the Medline rotations):
 `id`, `layer`, `name`, `position`, `text`, three `skills`, optional `link`.
 `ACTIVE_LAYERS` lists the live layers (all eight). Page headings use the
 sheet's layer names; the page keeps its own layer colours.

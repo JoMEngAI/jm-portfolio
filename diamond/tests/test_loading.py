@@ -57,7 +57,7 @@ const window = {
   scrollTo(x, y) { this.scrollY = typeof x === "object" ? x.top : y; },
 };
 const document = {
-  documentElement: { classList: classList(), scrollHeight: 10000, style: { setProperty() {} } },
+  documentElement: { classList: classList(), scrollHeight: 10000, clientHeight: 800, style: { setProperty() {} } },
   body: { classList: classList() },
   querySelector: id => elements[id],
   querySelectorAll: selector => (selector === "[data-stop]" ? fakePanels : selector === ".nodes[data-layer]" ? boxes : []),
@@ -266,6 +266,17 @@ class Controller(unittest.TestCase):
             with self.subTest(scroll=y):
                 self.scroll_to(y)
                 self.assertAlmostEqual(self.js.eval("lastProgress"), expected, places=6)
+
+    def test_address_bar_resize_does_not_move_the_journey(self):
+        # Phone browsers change innerHeight and fire "resize" as the address
+        # bar slides away mid-swipe; the layout (and the journey) must not move.
+        self.setup_context(gate=False)
+        self.scroll_to(5600)
+        before = self.js.eval("lastProgress")
+        self.js.eval("window.innerHeight = 720; window.listeners.resize()")
+        self.drain()
+        self.scroll_to(5600)
+        self.assertEqual(self.js.eval("lastProgress"), before)
 
     def test_reduced_motion_does_not_auto_load(self):
         self.setup_context(reduced=True)
