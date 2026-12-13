@@ -21,6 +21,7 @@ function element(tag = "div") {
     tagName: tag.toUpperCase(), hidden: false, textContent: "", dataset: {}, listeners: {}, attrs: {},
     style: { setProperty() {} }, classList: classList(), children: [], parentElement: null,
     addEventListener(name, callback) { this.listeners[name] = callback; },
+    removeEventListener(name, callback) { if (this.listeners[name] === callback) delete this.listeners[name]; },
     setAttribute(name, value) { this.attrs[name] = value; },
     removeAttribute(name) { delete this.attrs[name]; },
     focus() { focused = this; },
@@ -34,7 +35,7 @@ function element(tag = "div") {
   };
 }
 const elements = {};
-["#stage", "#scene-mount", "#node-layer", "#scene-status", "#sound-toggle", "#start-3d", "#enter", "main"]
+["#stage", "#scene-mount", "#node-layer", "#scene-status", "#sound-toggle", "#start-3d", "#enter", "#enter-silent", "main"]
   .forEach(id => elements[id] = element());
 const fakePanels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ({
   getBoundingClientRect: () => ({ top: i * 1000 - window.scrollY, height: 1000 }),
@@ -61,6 +62,8 @@ const document = {
   querySelector: id => elements[id],
   querySelectorAll: selector => (selector === "[data-stop]" ? fakePanels : selector === ".nodes[data-layer]" ? boxes : []),
   createElement: tag => element(tag),
+  hidden: false, listeners: {},
+  addEventListener(name, callback) { this.listeners[name] = callback; },
 };
 if (GATE) document.documentElement.classList.add("awaiting-enter", "intro-pending");
 class URLSearchParams { get() { return null; } }
@@ -72,6 +75,17 @@ class Audio {
     return blockSound ? Promise.reject(new Error("blocked")) : Promise.resolve();
   }
   pause() {}
+}
+const amb = { enabled: false, inside: false, lowered: false, hidden: false, unlocks: 0, insideChanges: 0 };
+function createAmbience(url) {
+  amb.url = url;
+  return {
+    unlock() { amb.unlocks++; },
+    setEnabled(on) { amb.enabled = on; },
+    setInside(on) { if (on !== amb.inside) amb.insideChanges++; amb.inside = on; },
+    setLowered(on) { amb.lowered = on; },
+    setHidden(on) { amb.hidden = on; },
+  };
 }
 function requestAnimationFrame(callback) { callback(); }
 class ResizeObserver { observe() {} }
@@ -150,6 +164,91 @@ class Controller(unittest.TestCase):
         self.js.eval("finishIntro()")
         self.drain()
         self.assertFalse(self.root_has("intro-pending"))
+
+    # ---------- Sound: clink + ambience ----------
+
+    def amb(self, key):
+        return self.js.eval(f"amb.{key}")
+
+    def toggle(self):
+        return self.js.eval('elements["#sound-toggle"].attrs["aria-pressed"]')
+
+    def enter_and_land(self, button="#enter"):
+        self.js.eval(f'elements["{button}"].listeners.click()')
+        self.drain()
+        self.js.eval("impact()")
+        self.drain()
+        self.js.eval("finishIntro()")
+        self.drain()
+
+    def test_no_sound_on_page_load(self):
+        self.setup_context()
+        self.assertEqual(self.toggle(), "false")
+        self.assertFalse(self.amb("enabled"))
+        self.assertEqual(self.amb("unlocks"), 0)
+        self.assertEqual(self.js.eval("plays"), 0)
+        self.assertTrue(self.amb("url").endswith("assets/glass-orbit-ambience.mp3"))
+
+    def test_enter_silently_runs_the_same_intro_with_no_audio(self):
+        self.setup_context()
+        self.enter_and_land("#enter-silent")
+        self.assertEqual(self.js.eval("introPlayed"), 1)
+        self.assertEqual(self.js.eval("plays"), 0)  # no clink
+        self.assertEqual(self.amb("unlocks"), 0)
+        self.assertFalse(self.amb("enabled"))
+        self.assertEqual(self.toggle(), "false")
+        self.assertIsNone(self.js.eval('elements["#enter"].listeners.click'))  # one entry only
+
+    def test_ambience_only_inside_the_stone_after_the_intro(self):
+        self.setup_context()
+        self.js.eval('elements["#enter"].listeners.click()')
+        self.drain()
+        self.assertTrue(self.amb("enabled"))
+        self.assertEqual(self.amb("unlocks"), 1)  # unlocked inside the click
+        self.scroll_to(3100)  # even if scrolled during the fall
+        self.assertFalse(self.amb("inside"))
+        self.scroll_to(0)
+        self.js.eval("impact(); finishIntro()")
+        self.drain()
+        self.assertFalse(self.amb("inside"))  # resting on the homepage
+        self.scroll_to(1100)
+        self.assertTrue(self.amb("inside"))
+        changes = self.amb("insideChanges")
+        for y in (1600, 2100, 3600, 5100, 7100, 8100):  # travel through the layers
+            self.scroll_to(y)
+            self.assertTrue(self.amb("inside"))
+        self.assertEqual(self.amb("insideChanges"), changes)  # never restarted
+        self.scroll_to(9100)  # pulled back out for "now"
+        self.assertFalse(self.amb("inside"))
+        self.scroll_to(4100)  # and back in, scrolling up
+        self.assertTrue(self.amb("inside"))
+        self.scroll_to(0)
+        self.assertFalse(self.amb("inside"))
+
+    def test_story_lowers_ambience_and_sound_toggle_works_from_it(self):
+        self.setup_context()
+        self.enter_and_land()
+        plays = self.js.eval("plays")
+        self.scroll_to(1100)
+        self.js.eval("sceneOptions.onNodeClick(0, 2)")
+        self.assertTrue(self.amb("lowered"))
+        self.js.eval('elements["#sound-toggle"].listeners.click()')
+        self.assertEqual(self.toggle(), "false")
+        self.assertFalse(self.amb("enabled"))
+        self.js.eval('elements["#sound-toggle"].listeners.click()')
+        self.assertEqual(self.toggle(), "true")
+        self.assertTrue(self.amb("enabled"))
+        self.assertEqual(self.amb("unlocks"), 2)
+        self.assertEqual(self.js.eval("plays"), plays)  # no clink replay, no intro
+        self.assertEqual(self.js.eval("introPlayed"), 1)
+        self.assertFalse(self.js.eval(f"{self.DETAIL1}.hidden"))  # the story stays open
+        self.js.eval(f"{self.DETAIL1}.children[0].listeners.click()")  # Back
+        self.assertFalse(self.amb("lowered"))
+
+    def test_hidden_tab_silences_ambience(self):
+        self.setup_context()
+        self.js.eval("document.hidden = true; document.listeners.visibilitychange()")
+        self.assertTrue(self.amb("hidden"))
 
     def test_blocked_audio_turns_sound_toggle_off(self):
         self.setup_context(block_sound=True)

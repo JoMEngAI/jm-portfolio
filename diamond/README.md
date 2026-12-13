@@ -9,8 +9,9 @@ paths relative (works under a GitHub Pages subpath).
 ## Experience
 
 1. **Arrival.** A white screen asks "So you want to learn more about Joseph?".
-   Clicking **Yes** accepts sound (it unlocks audio inside the click, which
-   browsers require). After a beat of white, the round-brilliant diamond
+   **Yes, with sound** opts in to sound (it unlocks audio inside the click,
+   which browsers require); **Enter silently** runs the same experience with
+   sound off. Nothing plays on page load. After a beat of white, the round-brilliant diamond
    tumbles down, lands with a generated impact sound
    (`assets/diamond-landing.mp3`, ElevenLabs sound effect, trimmed) and two
    small bounces, then rests alone for ~1.5 s before the misty studio,
@@ -92,8 +93,18 @@ the live nodes. It is review-only and never shown otherwise.
 - Module, shader, or WebGL failure and lost GPU context return to the static
   page and remove the question screen. If the page script never starts, the
   question screen is removed after 6 s.
-- Sound plays only on impact; if the browser blocks it, the Sound toggle in
-  the header switches to "off" and replays the clink when turned on.
+- One Sound on/off control in the header covers both sounds: the landing
+  clink and the "Glass Orbit" ambience (`assets/glass-orbit-ambience.mp3`,
+  Joseph's 30 s stereo mix, used unchanged). The ambience is one Web Audio
+  loop (gapless; `ambience.js` finds the true start if a browser keeps the
+  MP3 encoder delay). It fades in over 1 s when the camera is inside the
+  stone (the journey's `interior` state, after the intro), out over 1.5 s
+  when it pulls back out, drops to a lower level while a story is open, and
+  goes silent in a hidden tab. While silent the loop is paused, never
+  restarted. Turning sound on inside the stone fades the ambience in without
+  replaying the clink. If the browser blocks the clink, the control switches
+  to "off". Without Web Audio, or if the file fails to load, the page simply
+  stays quiet. Reduced motion and the static site never play sound.
 
 ## Review links
 
@@ -107,11 +118,14 @@ the phone panel.
 PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with quickjs python -m unittest discover -s diamond/tests -p 'test_*.py' -v
 ```
 
+`test_ambience.py` drives `ambience.js` with a fake Web Audio API (one source
+started once, fades, lowering, rapid toggles, failed loads, loop start).
 `test_scroll.py` covers the journey mapping and holds; `test_nodes.py` covers
 anchors, validates `content.js` against the sheet's rules and checks the
 index.html copy is current; `test_loading.py` runs the real `main.js`
 controller against a fake DOM (question screen, intro, sound, holds, node
-stories, release on scroll, reduced motion, failure, context loss). QuickJS is
+stories, release on scroll, phone sheet, sound opt-in and silent entry,
+ambience inside the stone only, reduced motion, failure, context loss). QuickJS is
 test-only.
 
 ## Deferred
