@@ -81,6 +81,20 @@ class JourneyMapping(unittest.TestCase):
         self.assertEqual(s["highlight"][7], 0)
         self.assertEqual(s["highlight"][:7], [0.45] * 7)
 
+    def test_holds_keep_each_stop_still(self):
+        for stop in range(0, 9):
+            for offset in (0, 0.1, 0.25):
+                self.assertEqual(self.call(f"holdAt({stop + offset})"), stop)
+            self.assertEqual(self.call(f"holdAt({stop + 0.75})"), stop + 1)
+            self.assertAlmostEqual(self.call(f"holdAt({stop + 0.5})"), stop + 0.5)
+        values = [self.call(f"holdAt({k / 100})") for k in range(0, 901)]
+        self.assertEqual(values, sorted(values))  # never moves backwards
+
+    def test_paused_only_near_a_stop(self):
+        self.assertEqual(self.call("pausedAt(3)"), 1)
+        self.assertEqual(self.call("pausedAt(3.5)"), 0)
+        self.assertEqual(self.call("pausedAt(2.8)"), 0)
+
     def test_interior_facets_only_while_inside(self):
         self.assertEqual(self.state(0)["interior"], 0)
         for stop in range(1, 9):

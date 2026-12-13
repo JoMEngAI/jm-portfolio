@@ -53,6 +53,23 @@ export function progressAt(scrollY, anchors) {
   return i + (scrollY - anchors[i]) / (anchors[i + 1] - anchors[i]);
 }
 
+/**
+ * Pause at every stop: within HOLD of a stop the journey stays exactly at that
+ * stop, and the camera only travels in the middle of each scroll segment.
+ */
+export const HOLD = 0.25;
+export function holdAt(f, hold = HOLD) {
+  if (!Number.isFinite(f)) throw new RangeError("Stop index must be finite.");
+  const i = Math.floor(f);
+  const t = f - i;
+  return i + clamp((t - hold) / (1 - 2 * hold), 0, 1);
+}
+
+/** 1 while paused on a stop, easing to 0 as the camera starts to travel. */
+export function pausedAt(f) {
+  return 1 - smooth(0, 0.15, Math.abs(f - Math.round(f)));
+}
+
 /** Everything the renderer needs, derived only from the stop index f. */
 export function journeyState(f) {
   if (!Number.isFinite(f)) throw new RangeError("Stop index must be finite.");

@@ -5,8 +5,10 @@ assignment. Static HTML, CSS, and JavaScript, published with GitHub Pages.
 
 ## Structure
 
-- `index.html` — single-page site (About, Experience, Projects, Skills,
-  Education, Resume, Contact)
+- `index.html` — front page: the immersive 3D diamond (code in `diamond/`,
+  see `diamond/README.md`)
+- `classic.html` — the static single-page site (About, Experience, Projects,
+  Skills, Education, Resume, Contact)
 - `assets/css/style.css` — site styles (navy/teal palette)
 - `assets/js/main.js` — mobile menu and active-section highlighting
 - `assets/img/favicon.svg` — site icon

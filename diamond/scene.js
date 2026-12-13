@@ -1,5 +1,5 @@
 import * as THREE from "./vendor/three.module.min.js";
-import { LAYER_COLORS, SHELL_SCALES, journeyState } from "./scroll-state.mjs";
+import { LAYER_COLORS, SHELL_SCALES, journeyState, pausedAt } from "./scroll-state.mjs";
 
 const FLOOR_Y = -1.05;
 
@@ -361,7 +361,15 @@ const interiorFragment = /* glsl */ `
   }
 `;
 
-export function createScene(mount, onFailure) {
+const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+/**
+ * @param mount        element that receives the canvas
+ * @param onFailure    called if the GPU context is lost
+ * @param overlay      element for the clickable node dots (HTML, so they stay crisp and focusable)
+ * @param onNodeClick  (layerIndex, nodeIndex) => void
+ */
+export function createScene(mount, onFailure, { overlay = null, onNodeClick = () => {} } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -481,32 +489,128 @@ export function createScene(mount, onFailure) {
   const target = new THREE.Vector3();
   const dir = new THREE.Vector3();
 
+  // Opening: a beat of white, a slow tumbling fall, a hard landing with two
+  // small bounces, then the stone sits alone before the page fades in.
+  const INTRO = { wait: 0.55, fall: 1.45, height: 5.6, settle: 1.0, pause: 1.5 };
+
   function introPose(now) {
-    const t = (now - intro.start) / 1000;
-    const fallTime = 0.95;
+    const t = (now - intro.start) / 1000 - INTRO.wait;
     let lift;
-    let wobble;
-    if (t < fallTime) {
-      const k = t / fallTime;
-      lift = 3.6 * (1 - k * k);
-      wobble = 1 - k;
+    let tumble = 0;
+    let wobble = 0;
+    if (t < 0) {
+      lift = INTRO.height + 2; // above the frame
+    } else if (t < INTRO.fall) {
+      const k = t / INTRO.fall;
+      lift = INTRO.height * (1 - k * k); // gravity: slow at first, fast at the end
+      tumble = Math.pow(1 - k, 1.6);
     } else {
       if (!intro.impacted) {
         intro.impacted = true;
         intro.onImpact?.();
       }
-      const b = t - fallTime;
-      lift = b < 0.26 ? 0.13 * Math.sin((b / 0.26) * Math.PI) : 0;
-      wobble = b < 0.6 ? 0.08 * Math.exp(-b * 6) * Math.cos(b * 28) : 0;
-      if (b > 1.1) {
+      const b = t - INTRO.fall;
+      // Bounce timing matches the second tick in diamond-landing.mp3 (~0.35 s).
+      if (b < 0.34) lift = 0.2 * Math.sin((b / 0.34) * Math.PI);
+      else if (b < 0.48) lift = 0.045 * Math.sin(((b - 0.34) / 0.14) * Math.PI);
+      else lift = 0;
+      wobble = b < INTRO.settle ? 0.09 * Math.exp(-b * 5) * Math.cos(b * 26) : 0;
+      if (b > INTRO.settle + INTRO.pause) {
         intro.resolve();
         intro = null;
       }
     }
-    euler.set(1.3 * wobble, -2.4 * wobble, 0.7 * wobble);
+    euler.set(2.1 * tumble + wobble, -4.4 * tumble - 1.6 * wobble, 1.2 * tumble + 0.5 * wobble);
     tmpQ.setFromEuler(euler).multiply(restQuat);
     return { lift, quat: tmpQ };
   }
+
+  /* ---------- Nodes ---------- */
+
+  // nodeSets[j] = [{ anchor: Object3D in layer j, el: button, label }]
+  let nodeSets = SHELL_SCALES.map(() => []);
+  let guideSet = [];
+  let guideLayer = -1;
+  let guide = null; // [[name, point]] for the ?positions review map
+  let selected = null; // { layer, index }
+  let autoFace = false;
+  let turn = 0;
+  const drag = { active: false, x: 0, id: null };
+  const proj = new THREE.Vector3();
+  const rel = new THREE.Vector3();
+
+  function clearNodes(list) {
+    list.forEach(n => { n.anchor.removeFromParent(); n.el.remove(); });
+  }
+
+  function makeDot(j, point, label, className) {
+    const anchor = new THREE.Object3D();
+    anchor.position.set(point[0], point[1], point[2]).multiplyScalar(1.03);
+    shells[j].holder.add(anchor);
+    const el = document.createElement(className === "is-guide" ? "span" : "button");
+    el.className = `node-dot ${className}`;
+    el.style.setProperty("--layer", LAYER_COLORS[j]);
+    el.innerHTML = `<i aria-hidden="true"></i><span class="node-dot-label"></span>`;
+    el.querySelector(".node-dot-label").textContent = label;
+    if (el.tagName === "BUTTON") {
+      el.type = "button";
+      el.tabIndex = -1; // the card lists the same nodes for keyboard and screen readers
+      el.setAttribute("aria-hidden", "true");
+    }
+    el.hidden = true;
+    overlay?.append(el);
+    return { anchor, el, label };
+  }
+
+  function placeDots(list, s, width, height, layerIndex, visible) {
+    const camDir = rel.copy(camera.position).sub(stone.position).normalize();
+    list.forEach((n, i) => {
+      if (!visible) { n.el.hidden = true; return; }
+      n.anchor.getWorldPosition(proj);
+      const facing = proj.clone().sub(stone.position).normalize().dot(camDir);
+      proj.project(camera);
+      if (proj.z > 1) { n.el.hidden = true; return; }
+      n.el.hidden = false;
+      n.el.style.transform = `translate(${((proj.x + 1) / 2) * width}px, ${((1 - proj.y) / 2) * height}px)`;
+      n.el.style.opacity = (visible * (facing > -0.05 ? 1 : 0.35)).toFixed(3);
+      n.el.classList.toggle("is-back", facing <= -0.05);
+      n.el.classList.toggle("is-active", !!selected && selected.layer === layerIndex && selected.index === i);
+    });
+  }
+
+  function faceSelected() {
+    if (!selected || !autoFace || drag.active) return;
+    const n = nodeSets[selected.layer]?.[selected.index];
+    if (!n) return;
+    n.anchor.getWorldPosition(proj).sub(stone.position);
+    rel.copy(camera.position).sub(stone.position);
+    if (Math.hypot(proj.x, proj.z) < 0.15 * Math.hypot(proj.x, proj.y, proj.z)) return; // top/bottom point
+    const error = wrapAngle(Math.atan2(proj.x, proj.z) - Math.atan2(rel.x, rel.z));
+    turn -= error * 0.08;
+  }
+
+  const onDown = event => {
+    if (event.pointerType === "touch" || event.button !== 0 || pausedAt(progress) < 0.5 || intro) return;
+    drag.active = true;
+    drag.x = event.clientX;
+    drag.id = event.pointerId;
+    autoFace = false;
+    mount.setPointerCapture?.(event.pointerId);
+    mount.classList.add("is-dragging");
+  };
+  const onMove = event => {
+    if (!drag.active || event.pointerId !== drag.id) return;
+    turn += (event.clientX - drag.x) * 0.008;
+    drag.x = event.clientX;
+  };
+  const onUp = () => {
+    drag.active = false;
+    mount.classList.remove("is-dragging");
+  };
+  mount.addEventListener("pointerdown", onDown);
+  mount.addEventListener("pointermove", onMove);
+  mount.addEventListener("pointerup", onUp);
+  mount.addEventListener("pointercancel", onUp);
 
   function frame(now) {
     if (disposed) return;
@@ -522,8 +626,14 @@ export function createScene(mount, onFailure) {
     pointer.x += (pointer.tx - pointer.x) * 0.06;
     pointer.y += (pointer.ty - pointer.y) * 0.06;
 
+    // Paused on a layer: turn to the chosen node or by drag. Travelling: ease back,
+    // so the same scroll position always shows the same view.
+    const paused = pausedAt(progress);
+    if (paused < 0.5 && !drag.active) turn += wrapAngle(-turn) * 0.06;
+    else faceSelected();
+
     // Stone pose: rest on the floor -> upright and centred for the dive.
-    uprightQ.setFromEuler(euler.set(0.42, s.spin, 0.05, "YXZ"));
+    uprightQ.setFromEuler(euler.set(0.42, s.spin + turn * s.upright, 0.05, "YXZ"));
     const quat = intro ? null : tmpQ.copy(restQuat).slerp(uprightQ, s.upright);
     let lift = 0;
     if (intro) {
@@ -539,10 +649,10 @@ export function createScene(mount, onFailure) {
     stone.position.y += lift;
 
     // Floor shadow and caustic fade as the stone rises or lifts off.
-    const air = Math.min(1, lift / 3.6);
+    const air = Math.min(1, lift / 3);
     shadow.position.set(restPos.x - 0.55, FLOOR_Y, -0.35);
     shadow.scale.set(3.4 + air * 2, 2.3 + air * 1.4, 1);
-    shadow.material.opacity = s.floor * (1 - air * 0.85);
+    shadow.material.opacity = s.floor * (1 - air); // sharpens as the falling stone nears the floor
     caustic.position.set(restPos.x + 0.75, FLOOR_Y + 0.001, 0.55);
     caustic.scale.setScalar(2.2);
     caustic.material.opacity = s.floor * (1 - air) * 0.1;
@@ -600,6 +710,18 @@ export function createScene(mount, onFailure) {
     interior.scale.setScalar(Math.max(0.5, camera.near * 40));
 
     renderer.render(world, camera);
+
+    // Node dots for the layer the camera is paused on.
+    const focusLayer = s.focus;
+    const show = intro ? 0 : paused * (focusLayer >= 0 ? 1 : 0);
+    nodeSets.forEach((list, j) => placeDots(list, s, width, height, j, j === focusLayer ? show : 0));
+    if (guide && focusLayer >= 0 && focusLayer !== guideLayer) {
+      clearNodes(guideSet);
+      guideSet = guide.map(([name, point]) => makeDot(focusLayer, point, name, "is-guide"));
+      guideLayer = focusLayer;
+      stone.updateMatrixWorld(true);
+    }
+    placeDots(guideSet, s, width, height, guideLayer, focusLayer === guideLayer ? show : 0);
     canvas.dataset.progress = s.f.toFixed(6);
     canvas.dataset.distance = s.distance.toFixed(6);
     canvas.dataset.focus = String(s.focus + 1);
@@ -627,6 +749,22 @@ export function createScene(mount, onFailure) {
 
   return {
     setProgress(f) { progress = f; },
+    /** layers[j] = [{ label, point: [x, y, z] }] in unit-stone coordinates. */
+    setNodes(layers) {
+      nodeSets.forEach(clearNodes);
+      nodeSets = SHELL_SCALES.map((_, j) => (layers[j] || []).map((node, i) => {
+        const dot = makeDot(j, node.point, node.label, "is-node");
+        dot.el.addEventListener("click", () => onNodeClick(j, i));
+        return dot;
+      }));
+    },
+    /** Turn the stone until this node faces the viewer; null clears. */
+    select(layer, index) {
+      selected = layer === null ? null : { layer, index };
+      autoFace = !!selected;
+    },
+    /** Review aid: label every available position ([name, point] pairs). */
+    showPositions(list) { guide = list; },
     setLayout(next) { layout = next; },
     playIntro(onImpact) {
       return new Promise(resolve => {
@@ -638,6 +776,12 @@ export function createScene(mount, onFailure) {
       disposed = true;
       window.removeEventListener("pointermove", onPointer);
       canvas.removeEventListener("webglcontextlost", lost);
+      mount.removeEventListener("pointerdown", onDown);
+      mount.removeEventListener("pointermove", onMove);
+      mount.removeEventListener("pointerup", onUp);
+      mount.removeEventListener("pointercancel", onUp);
+      nodeSets.forEach(clearNodes);
+      clearNodes(guideSet);
       world.traverse(object => {
         object.geometry?.dispose();
         object.material?.map?.dispose();

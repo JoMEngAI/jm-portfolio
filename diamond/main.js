@@ -1,24 +1,32 @@
-import { progressAt, journeyState } from "./scroll-state.mjs";
+import { progressAt, holdAt, journeyState } from "./scroll-state.mjs";
+import { positionPoint, ALL_POSITIONS } from "./nodes.mjs";
+import { LAYER_NODES } from "./content.js";
 
 const root = document.documentElement;
+root.classList.add("ctrl-ready"); // tells the inline safety timer the page script is running
+
 const stage = document.querySelector("#stage");
 const mount = document.querySelector("#scene-mount");
+const overlay = document.querySelector("#node-layer");
 const status = document.querySelector("#scene-status");
 const soundToggle = document.querySelector("#sound-toggle");
 const startButton = document.querySelector("#start-3d");
+const enterButton = document.querySelector("#enter");
 const panels = [...document.querySelectorAll("[data-stop]")];
 const cards = panels.map(panel => panel.querySelector(".card"));
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const wide = window.matchMedia("(min-width: 900px)");
 
-const clink = new Audio("./assets/diamond-landing.mp3");
+const clink = new Audio(new URL("./assets/diamond-landing.mp3", import.meta.url).href);
 clink.preload = "auto";
 
 let anchors = [];
+let progress = 0;
 let scene = null;
-let loading = false;
+let loading = null;
 let soundOn = true;
 let pending = false;
+let selected = null; // { layer, index }, layer is 0-based
 
 /* ---------- Scroll -> journey progress ---------- */
 
@@ -33,14 +41,17 @@ function measure() {
   // Anchors must strictly increase even when the last panels hit the page end.
   for (let i = 1; i < raw.length; i += 1) raw[i] = Math.max(raw[i], raw[i - 1] + 1);
   anchors = raw;
-  scene?.setLayout(wide.matches ? { offset: -9, raise: 0 } : { offset: 0, raise: 0.24 });
+  // Desktop: diamond on the left, layer content on the right.
+  scene?.setLayout(wide.matches ? { offset: 9, raise: 0 } : { offset: 0, raise: 0.3 });
   schedule();
 }
 
 function update() {
   pending = false;
   if (anchors.length < 2) return;
-  const f = progressAt(window.scrollY, anchors);
+  // Each layer holds still for a stretch of scrolling before the camera moves on.
+  const f = holdAt(progressAt(window.scrollY, anchors));
+  progress = f;
   stage.dataset.progress = f.toFixed(6);
   scene?.setProgress(f);
   // Lets the header keep contrast over the bright, busy interior facets.
@@ -48,6 +59,7 @@ function update() {
   cards.forEach((card, i) => {
     if (card) card.style.setProperty("--near", Math.max(0, 1 - Math.abs(f - i) * 1.4).toFixed(4));
   });
+  if (selected && Math.abs(f - (selected.layer + 1)) > 0.3) select(null);
 }
 
 function schedule() {
@@ -56,6 +68,103 @@ function schedule() {
     requestAnimationFrame(update);
   }
 }
+
+/* ---------- Nodes: the card lists them; the diamond shows them ---------- */
+
+const nodeUI = []; // nodeUI[layer] = { card, buttons, detail, ... }
+
+function buildNodes() {
+  const layers = [];
+  document.querySelectorAll(".nodes[data-layer]").forEach(box => {
+    const j = Number(box.dataset.layer) - 1;
+    const nodes = (LAYER_NODES[j + 1] || []).flatMap(node => {
+      try {
+        return [{ ...node, point: positionPoint(node.position) }];
+      } catch (error) {
+        console.warn(`Layer ${j + 1}, "${node.label}": ${error.message}`);
+        return [];
+      }
+    });
+    layers[j] = nodes;
+    if (!nodes.length) return;
+
+    const title = document.createElement("p");
+    title.className = "nodes-title";
+    title.textContent = "Explore this layer";
+    const list = document.createElement("ul");
+    list.className = "node-list";
+    const buttons = nodes.map((node, i) => {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "node-link";
+      button.textContent = node.label;
+      button.addEventListener("click", () => select(j, i, { scroll: true }));
+      li.append(button);
+      list.append(li);
+      return button;
+    });
+
+    const detail = document.createElement("div");
+    detail.className = "node-detail";
+    detail.hidden = true;
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "node-back";
+    back.textContent = `← All of layer ${String(j + 1).padStart(2, "0")}`;
+    const heading = document.createElement("h3");
+    const text = document.createElement("p");
+    text.className = "node-text";
+    const more = document.createElement("a");
+    more.className = "node-more";
+    more.target = "_blank";
+    more.rel = "noopener noreferrer";
+    more.textContent = "Learn more";
+    detail.append(back, heading, text, more);
+
+    back.addEventListener("click", () => {
+      const was = selected;
+      select(null);
+      if (was) buttons[was.index]?.focus();
+    });
+
+    box.append(title, list, detail);
+    nodeUI[j] = { card: box.closest(".card"), buttons, detail, heading, text, more, nodes };
+  });
+  return layers;
+}
+
+function select(layer, index, { scroll = false } = {}) {
+  nodeUI.forEach(ui => {
+    if (!ui) return;
+    ui.card.classList.remove("is-detail");
+    ui.detail.hidden = true;
+    ui.buttons.forEach(b => b.removeAttribute("aria-current"));
+  });
+  if (layer === null || !nodeUI[layer]) {
+    selected = null;
+    scene?.select(null);
+    return;
+  }
+  const ui = nodeUI[layer];
+  const node = ui.nodes[index];
+  selected = { layer, index };
+  ui.heading.textContent = node.label;
+  ui.text.textContent = node.text || "Details coming soon.";
+  ui.text.classList.toggle("is-placeholder", !node.text);
+  ui.more.hidden = !node.link;
+  if (node.link) ui.more.href = node.link;
+  ui.buttons[index].setAttribute("aria-current", "true");
+  ui.card.classList.add("is-detail");
+  ui.detail.hidden = false;
+  scene?.select(layer, index);
+  if (scroll && scene && Math.abs(progress - (layer + 1)) > 0.2) {
+    window.scrollTo({ top: anchors[layer + 1], behavior: "smooth" });
+  }
+  ui.detail.querySelector(".node-back").focus({ preventScroll: true });
+}
+
+const nodeLayers = buildNodes();
 
 /* ---------- Sound ---------- */
 
@@ -73,6 +182,16 @@ function playClink() {
   clink.play().catch(() => setSound(false));
 }
 
+/** Called inside the Enter click so the later landing sound is allowed (incl. iOS). */
+function unlockSound() {
+  clink.muted = true;
+  clink.play().then(() => {
+    clink.pause();
+    clink.currentTime = 0;
+    clink.muted = false;
+  }, () => { clink.muted = false; });
+}
+
 soundToggle.addEventListener("click", () => {
   setSound(!soundOn);
   if (soundOn) playClink();
@@ -84,48 +203,57 @@ function showStatic(message) {
   scene?.dispose();
   scene = null;
   stage.dataset.mode = "static";
-  root.classList.remove("intro-pending", "is-3d");
+  root.classList.remove("awaiting-enter", "intro-pending", "is-3d");
   document.body.classList.remove("is-3d");
   soundToggle.hidden = true;
   startButton.hidden = !motion.matches;
   status.textContent = message;
 }
 
-async function start({ withIntro }) {
-  if (scene || loading) return;
-  loading = true;
+function start() {
+  if (scene) return Promise.resolve();
+  if (loading) return loading;
   startButton.hidden = true;
-  try {
-    const { createScene } = await import("./scene.js");
-    scene = createScene(mount, () =>
-      showStatic("The 3D view became unavailable. The layers are still listed below."));
-  } catch (error) {
-    loading = false;
-    console.warn("3D diamond unavailable:", error.message);
-    showStatic("3D could not load on this device. The layers are still listed below.");
-    return;
-  }
-  loading = false;
-  root.classList.add("is-live");
-  measure();
-  update();
-  stage.dataset.mode = "interactive";
-  document.body.classList.add("is-3d");
-  soundToggle.hidden = false;
-  status.textContent = "3D diamond ready. Scroll to travel to the core and back out through each layer.";
-
-  if (withIntro && window.scrollY < 8) {
-    root.classList.add("intro-pending");
-    await scene.playIntro(() => {
-      playClink();
-      root.classList.remove("intro-pending"); // studio, header and title fade in
-    });
-  } else {
-    root.classList.remove("intro-pending");
-  }
+  loading = (async () => {
+    try {
+      const { createScene } = await import("./scene.js");
+      scene = createScene(mount, () =>
+        showStatic("The 3D view became unavailable. The layers are still listed below."),
+      { overlay, onNodeClick: (j, i) => select(j, i) });
+    } catch (error) {
+      console.warn("3D diamond unavailable:", error.message);
+      showStatic("3D could not load on this device. The layers are still listed below.");
+      return;
+    } finally {
+      loading = null;
+    }
+    scene.setNodes(nodeLayers);
+    root.classList.add("is-live");
+    measure();
+    update();
+    stage.dataset.mode = "interactive";
+    document.body.classList.add("is-3d");
+    soundToggle.hidden = false;
+    status.textContent = "3D diamond ready. Scroll to travel to the core and back out through each layer.";
+  })();
+  return loading;
 }
 
-startButton.addEventListener("click", () => start({ withIntro: false }));
+async function enter() {
+  unlockSound();
+  root.classList.remove("awaiting-enter"); // the question fades; the screen stays white
+  await start();
+  if (!scene) return; // static page already shown
+  if (window.scrollY > 8) {
+    root.classList.remove("intro-pending");
+    return;
+  }
+  await scene.playIntro(playClink); // fall, land, sound, then a pause on the stone alone
+  root.classList.remove("intro-pending"); // studio, header and title fade in
+}
+
+enterButton.addEventListener("click", enter, { once: true });
+startButton.addEventListener("click", () => start());
 
 motion.addEventListener("change", () => {
   if (motion.matches) showStatic("Reduced motion is on. The 3D view is paused; the layers are listed below.");
@@ -140,18 +268,24 @@ new ResizeObserver(measure).observe(document.querySelector("main"));
 document.fonts?.ready.then(measure);
 measure();
 
-// Review aid: ?at=N opens directly at stop N (0 hero … 9 outro), skipping the intro.
-const reviewStop = new URLSearchParams(window.location.search).get("at");
+// Review aids: ?at=N opens at stop N (0 hero … 9 "now") with no intro;
+// ?positions labels every available node position on the focused layer.
+const params = new URLSearchParams(window.location.search);
+const reviewStop = params.get("at") ?? (params.get("positions") !== null ? "1" : null);
 
 if (motion.matches) {
   showStatic("Reduced motion is on. Choose “View the 3D diamond” to load it without the falling intro.");
 } else if (reviewStop !== null) {
   root.classList.add("review");
-  start({ withIntro: false }).then(() => {
+  root.classList.remove("awaiting-enter", "intro-pending");
+  start().then(() => {
+    if (params.get("positions") !== null) scene?.showPositions(ALL_POSITIONS.map(name => [name, positionPoint(name)]));
     measure();
     const n = Math.max(0, Math.min(anchors.length - 1, Number(reviewStop) || 0));
     window.scrollTo(0, anchors[n]);
   });
+} else if (root.classList.contains("awaiting-enter")) {
+  start(); // load behind the question so the drop starts right after "Yes"
 } else {
-  start({ withIntro: true });
+  start().then(() => root.classList.remove("intro-pending"));
 }

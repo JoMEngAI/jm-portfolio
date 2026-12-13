@@ -1,527 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef0ee">
+    <meta name="description" content="Joseph Mendoza’s engineering career as a diamond: travel to the core, then outward through every layer.">
+    <title>Joseph Mendoza — A career in layers</title>
+    <link rel="icon" href="diamond/assets/diamond-still.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="diamond/styles.css">
+    <script>
+      // Start on the white "Enter" screen only when the 3D intro will actually play.
+      (function () {
+        var el = document.documentElement;
+        el.classList.add("js");
+        var review = /[?&](at|positions)\b/.test(window.location.search);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || review) return;
+        el.classList.add("awaiting-enter", "intro-pending");
+        // Never leave a blank page if the page script cannot start at all.
+        setTimeout(function () {
+          if (!el.classList.contains("ctrl-ready")) el.classList.remove("awaiting-enter", "intro-pending");
+        }, 6000);
+      })();
+    </script>
+    <script type="module" src="diamond/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#layer-1">Skip to the career layers</a>
 
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Joseph Mendoza | Procurement &amp; Supply Chain Leader | AI, Automation &amp; Software Engineering</title>
-  <meta name="description"
-    content="Joseph Mendoza — procurement and supply chain leader combining systems engineering, graduate study in software engineering, and AI-enabled workflow automation." />
-  <meta name="author" content="Joseph Mendoza" />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#13294b" />
-
-  <!-- Open Graph -->
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Joseph Mendoza | Procurement &amp; Supply Chain Leader" />
-  <meta property="og:description"
-    content="Procurement and supply chain leadership, systems engineering, and AI-enabled workflow automation." />
-  <meta property="og:site_name" content="Joseph Mendoza" />
-
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-
-  <!-- Materialize (grid, cards, typography) from the original template -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.95.3/css/materialize.min.css" />
-  <!-- Custom styles -->
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
-
-  <!-- Site header: fixed sidebar on desktop, top bar + menu on mobile -->
-  <header class="site-header">
-    <div class="brand">
-      <a href="#intro" class="brand-link" aria-label="Joseph Mendoza — back to top">
-        <span class="monogram" aria-hidden="true">-JM</span>
-        <span class="brand-text">
-          <span class="brand-name">Joseph Mendoza</span>
-          <span class="brand-role">Procurement &amp; Supply Chain · AI &amp; Software Engineering</span>
-        </span>
-      </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="menu-icon" aria-hidden="true"></span>
-        <span class="menu-label">Menu</span>
-      </button>
+    <div class="gate" role="dialog" aria-labelledby="gate-question">
+      <p id="gate-question" class="gate-question">So you want to learn more about Joseph?</p>
+      <button id="enter" class="gate-yes" type="button">Yes</button>
+      <p class="gate-note">Entering turns sound on · <a href="classic.html">Prefer the static site?</a></p>
     </div>
 
-    <nav id="site-nav" class="site-nav" aria-label="Primary">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#resume">Resume</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+    <div class="backdrop" aria-hidden="true"><div class="mist"></div><div class="mist mist-2"></div></div>
 
-  <main id="main">
-    <!-- Introduction -->
-    <section id="intro" class="intro" aria-labelledby="intro-heading">
-      <div class="intro-inner">
-        <p class="eyebrow">Hi, I'm</p>
-        <h1 id="intro-heading">Joseph Mendoza</h1>
-        <p class="headline">Procurement &amp; Supply Chain Leader | AI, Automation &amp; Software Engineering</p>
-        <p class="intro-summary">
-          I bring procurement and supply chain experience together with systems engineering and graduate study in
-          software engineering. My work includes AI-enabled sourcing tools, supplier intelligence, analytics, and
-          workflow automation. I focus on translating technical capabilities into practical business improvements.
-        </p>
-        <div class="intro-actions">
-          <a class="btn-primary" href="#projects">View projects</a>
-          <a class="btn-outline" href="assets/resume/Joseph-Mendoza-Resume.pdf" download>Download resume (PDF)</a>
-          <a class="btn-outline" href="diamond/">Explore in 3D</a>
-          <a class="btn-outline" href="#contact">Contact me</a>
+    <div id="stage" class="stage" data-mode="static">
+      <img id="diamond-still" class="still" src="diamond/assets/diamond-still.svg" alt="">
+      <div id="scene-mount" class="scene-mount"></div>
+      <div id="node-layer" class="node-layer"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="wordmark" href="#journey">
+        <span class="wordmark-name">Joseph Mendoza</span>
+        <span class="wordmark-role">Engineering · Procurement · AI</span>
+      </a>
+      <nav class="topnav" aria-label="Diamond page">
+        <a href="assets/resume/Joseph-Mendoza-Resume.pdf" download class="nav-text">Résumé</a>
+        <a href="classic.html" class="nav-text">Static site</a>
+        <a href="https://www.linkedin.com/in/josephmendoza524/" class="nav-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm6.5 0h3.83v1.5h.05c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.66 4.8 6.13v5.43h-4v-4.82c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.9h-4z"/></svg>
+        </a>
+        <a href="https://github.com/JoMEngAI" class="nav-icon" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" hidden>
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sound-label">Sound on</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="journey">
+      <section class="panel hero" data-stop="0" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="kicker">An engineering career, in layers</p>
+          <h1 id="page-title">Joseph Mendoza</h1>
+          <p class="deck">From blueprints to AI-enabled procurement. Scroll to travel inside the stone — to its core, then outward through every layer it grew.</p>
+          <button id="start-3d" class="start-3d" type="button" hidden>View the 3D diamond</button>
+          <a class="scroll-cue" href="#layer-1"><span>Scroll</span><i aria-hidden="true"></i></a>
         </div>
-        <ul class="intro-links" aria-label="Professional profiles">
-          <li>
-            <a href="https://www.linkedin.com/in/josephmendoza524/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z" />
-              </svg>
-              LinkedIn<span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/JoMEngAI" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" />
-              </svg>
-              GitHub<span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </section>
+      </section>
 
-    <!-- About -->
-    <section id="about" class="section" aria-labelledby="about-heading">
-      <h2 id="about-heading" class="page-title">About</h2>
-      <div class="container">
-        <div class="row">
-          <div class="col s12 l7">
-            <p class="lead">
-              I am a procurement and supply chain professional pursuing an M.S. in Software Engineering at the
-              University of Michigan–Flint, with a concentration in artificial intelligence. My background combines
-              sourcing, operational analytics, and systems engineering with experience developing AI-enabled
-              procurement workflows and automation tools.
-            </p>
-            <p>
-              I focus on translating business requirements into practical solutions that improve procurement
-              research, data quality, and operational decision-making. I have worked across aerospace and defense,
-              medical devices, CPG/wellness, and automotive and industrial auctions.
-            </p>
-          </div>
-          <div class="col s12 l5">
-            <div class="card glance">
-              <div class="card-content">
-                <h3 class="card-heading">At a glance</h3>
-                <dl>
-                  <dt>Current role</dt>
-                  <dd>Procurement Lead / Procurement Project Manager, RB Global</dd>
-                  <dt>Graduate study</dt>
-                  <dd>M.S., Software Engineering (AI concentration), University of Michigan–Flint</dd>
-                  <dt>Prior degree</dt>
-                  <dd>M.Eng., Systems Engineering &amp; Design, University of Michigan</dd>
-                  <dt>Certifications</dt>
-                  <dd>CSCP · ASEP · CSSYB</dd>
-                </dl>
-              </div>
-            </div>
+      <article class="panel chapter" id="layer-1" data-stop="1" style="--layer:#3B82F6">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 01 · The core</p>
+            <h2>Architectural Drafting &amp; Civic Leadership</h2>
+            <p>At McKee, I learned to turn an idea into a drawing someone else could build from. Through model city council, model New York State assembly, and an internship in a state senator’s office, I also learned how public decisions get made.</p>
+            <div class="nodes" data-layer="1"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Experience -->
-    <section id="experience" class="section" aria-labelledby="experience-heading">
-      <h2 id="experience-heading" class="page-title">Experience</h2>
-      <div class="container">
-
-        <article class="card job">
-          <div class="card-content">
-            <header class="job-header">
-              <div>
-                <h3 class="job-company">RB Global</h3>
-                <p class="job-role">Procurement Lead / Procurement Project Manager</p>
-              </div>
-              <p class="job-meta">December 2025 – Present<span>Westchester, IL</span></p>
-            </header>
-            <ul>
-              <li>Partner with the Head of Procurement to lead 10 category managers, delivering executive reporting and
-                value-generation analytics across a $1.01B spend portfolio and a $12M+ savings pipeline for 2026.</li>
-              <li>Built and launched a Perplexity-based AI procurement shared space for RFP/RFQ research, supplier
-                financial health analysis, and stakeholder requirement mapping (see <a href="#project-research">Projects</a>).</li>
-              <li>Orchestrated a two-week AI development sprint with all 14 team members, resulting in 14 deployed AI
-                projects built on Perplexity and Microsoft Power Automate.</li>
-              <li>Launched a spend analytics AI agent chatbot and developed an AI-driven supplier risk dashboard for the
-                top 20 suppliers.</li>
-              <li>Managed procurement support for Oracle ERP launch readiness, including validation of 50K vendor
-                records (see <a href="#project-erp">Projects</a>), and drove classification of $50M+ in previously
-                unclassified spend.</li>
-              <li>Designed and delivered an “AI for Procurement” training program covering the AI ecosystem, LLM
-                fundamentals, and prompt engineering.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="card job">
-          <div class="card-content">
-            <header class="job-header">
-              <div>
-                <h3 class="job-company">Glanbia Performance Nutrition</h3>
-                <p class="job-role">Associate Category Manager / Procurement Specialist</p>
-              </div>
-              <p class="job-meta">July 2025 – December 2025<span>Downers Grove, IL</span></p>
-            </header>
-            <ul>
-              <li>Managed $35M+ in annual spend across ingredient categories, delivering a $1.2M+ savings pipeline
-                through dual sourcing, negotiations, RFx, commodity management, and value engineering.</li>
-              <li>Led cross-functional RFx for new product introductions across ready-to-drink, ready-to-eat,
-                supplement, and powder product lines.</li>
-              <li>Built an AI data-modeling program to improve shared analytics and visualization across globally
-                integrated procurement teams.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="card job">
-          <div class="card-content">
-            <header class="job-header">
-              <div>
-                <h3 class="job-company">Preferred Sourcing Solutions</h3>
-                <p class="job-role">Senior Supply Chain Associate</p>
-              </div>
-              <p class="job-meta">August 2024 – June 2025<span>Oak Brook, IL</span></p>
-            </header>
-            <ul>
-              <li>Led taxonomy development and database architecture for internal and client-facing ETL pipelines,
-                supporting AI-driven sourcing recommendations for the company’s AI startup, SpendAI.</li>
-              <li>Identified an estimated $2M+ in client cost-savings opportunities through strategic sourcing and
-                spend analysis.</li>
-              <li>Executed and supported sourcing events across IT, telecom, software, SaaS, building materials, and
-                food categories, leading RFI/RFP development and supplier evaluations.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="card job">
-          <div class="card-content">
-            <header class="job-header">
-              <div>
-                <h3 class="job-company">Medline Industries, LP</h3>
-                <p class="job-role">Supply Chain Analyst Rotational Program</p>
-              </div>
-              <p class="job-meta">February 2022 – August 2024<span>Mundelein / Waukegan, IL</span></p>
-            </header>
-            <ul>
-              <li>Progressed through five rotations: buyer, production control, supply planning and inventory, demand
-                planning, and systems engineering / project management.</li>
-              <li>As Systems Engineer &amp; Project Manager, led a three-person risk-mitigation initiative using the
-                systems V-model and DMAIC, reducing inventory and distribution exposure by $17M.</li>
-              <li>Automated a 30-minute manual data pull into a one-minute SQL query (see
-                <a href="#project-sql">Projects</a>).</li>
-            </ul>
-          </div>
-        </article>
-
-        <div class="card earlier">
-          <div class="card-content">
-            <h3 class="card-heading">Earlier experience</h3>
-            <ul class="earlier-list">
-              <li><strong>10a Labs</strong> — Global Data Center Supply Chain Consultant <span class="dates">May 2024 – July 2024</span>
-                <p>Developed Tableau dashboards on data center supply chain market dynamics, supplier conditions, and
-                  risk signals.</p>
-              </li>
-              <li><strong>Halcyox LLC</strong> — Agile Project Manager <span class="dates">December 2021 – February 2022</span>
-                <p>Founded an AI software startup and applied agile methods to run operations.</p>
-              </li>
-              <li><strong>Danbury Mission Technologies</strong> — Continuous Improvement Subcontracts Supply Chain
-                Engineering Co-op <span class="dates">June 2020 – December 2020</span>
-                <p>Received an Innovation Award for building a dashboard tool to track buyer savings and headwinds.</p>
-              </li>
-              <li><strong>GE Aviation</strong> — Mechatronic Power Systems Engineering Intern (2019); Preliminary Design
-                Mechanical Engineering Co-op (2018) <span class="dates">August 2018 – August 2019</span></li>
-              <li><strong>Shipley Center for Innovation</strong> — CAD Technician; Industrial Designer <span
-                  class="dates">April 2018 – October 2018</span></li>
-            </ul>
+      </article>
+      <article class="panel chapter" id="layer-2" data-stop="2" style="--layer:#10B981">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 02 · Wider systems</p>
+            <h2>Global Political Economy &amp; Quantitative Analysis</h2>
+            <p>Living and studying in England broadened the questions I was asking. At the University of Leicester, I explored global political economy and analyzed U.S. equities with the Investment Banking Society. Econometrics became another way to connect those questions to evidence.</p>
+            <div class="nodes" data-layer="2"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Projects -->
-    <section id="projects" class="section" aria-labelledby="projects-heading">
-      <h2 id="projects-heading" class="page-title">Projects</h2>
-      <div class="container">
-        <p class="section-note">
-          These are professional work projects. The source code, data, and screenshots belong to my employers and are
-          not public, so no project links are shown.
-        </p>
-
-        <article id="project-research" class="card project">
-          <div class="card-content">
-            <p class="project-context">Professional work · RB Global</p>
-            <h3 class="project-title">AI Procurement Research Shared Space</h3>
-            <dl class="project-details">
-              <dt>Problem</dt>
-              <dd>Each sourcing cycle required extensive manual research: RFP/RFQ preparation, supplier financial
-                health checks, and mapping stakeholder requirements.</dd>
-              <dt>My contribution</dt>
-              <dd>Built and launched a Perplexity-based shared space that automates RFP/RFQ research, supplier
-                negotiation and redlining support, supplier financial health analysis, and stakeholder requirement
-                mapping. It produces a scored top-3 vendor shortlist and presentation-ready output for procurement
-                managers.</dd>
-              <dt>Technology</dt>
-              <dd><ul class="chips"><li>Perplexity</li></ul></dd>
-              <dt>Result</dt>
-              <dd>Reduced research and analysis time by 150+ hours per sourcing cycle across a team of 10 category
-                managers.</dd>
-            </dl>
-          </div>
-        </article>
-
-        <article id="project-erp" class="card project">
-          <div class="card-content">
-            <p class="project-context">Professional work · RB Global</p>
-            <h3 class="project-title">Vendor Data Cleansing for Oracle ERP Readiness</h3>
-            <dl class="project-details">
-              <dt>Problem</dt>
-              <dd>Vendor records needed validation and consistent classification before an Oracle ERP launch.</dd>
-              <dt>My contribution</dt>
-              <dd>Validated 50K vendor records, improved the supplier taxonomy and vendor classification, and built a
-                Python-based cleansing pipeline that separates suppliers needing manual review from upload-ready
-                records.</dd>
-              <dt>Technology</dt>
-              <dd><ul class="chips"><li>Python</li><li>Taxonomy design</li><li>Oracle ERP (target system)</li></ul></dd>
-              <dt>Result</dt>
-              <dd>Supported ERP launch readiness and strengthened vendor classification for reporting and governance.</dd>
-            </dl>
-          </div>
-        </article>
-
-        <article id="project-sql" class="card project">
-          <div class="card-content">
-            <p class="project-context">Professional work · Medline Industries</p>
-            <h3 class="project-title">Supply Chain Reporting Automation</h3>
-            <dl class="project-details">
-              <dt>Problem</dt>
-              <dd>A recurring supply chain data pull was done manually and took about 30 minutes each time.</dd>
-              <dt>My contribution</dt>
-              <dd>Automated the data pull with a SQL query. In a later demand-planning rotation, supported Kaizen
-                workshops that identified 22 strategic projects, including a SQL- and Python-based item segmentation
-                analysis.</dd>
-              <dt>Technology</dt>
-              <dd><ul class="chips"><li>SQL</li><li>Python</li></ul></dd>
-              <dt>Result</dt>
-              <dd>Reduced the data pull from 30 minutes to one minute. The segmentation analysis categorized 20% of
-                products for improvement.</dd>
-            </dl>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <section id="skills" class="section" aria-labelledby="skills-heading">
-      <h2 id="skills-heading" class="page-title">Skills</h2>
-      <div class="container">
-        <div class="row skills-grid">
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">Strategic sourcing &amp; RFx</h3>
-                <ul class="chips">
-                  <li>Category management</li><li>RFP / RFI / RFQ</li><li>Negotiations</li>
-                  <li>Contract management</li><li>Supplier risk</li><li>SAP Ariba</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">Procurement analytics</h3>
-                <ul class="chips">
-                  <li>Spend analysis</li><li>Dashboard development</li><li>Power BI</li>
-                  <li>Tableau</li><li>SAP ECC</li><li>Oracle NetSuite</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">Data preparation</h3>
-                <ul class="chips">
-                  <li>Python</li><li>SQL</li><li>ETL</li><li>Taxonomy design</li><li>Data modeling</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">AI-enabled workflows</h3>
-                <ul class="chips">
-                  <li>Perplexity</li><li>ChatGPT</li><li>Prompt engineering</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">Workflow automation</h3>
-                <ul class="chips">
-                  <li>Microsoft Power Automate</li><li>Excel / VBA</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col s12 m6 l4">
-            <div class="card skill">
-              <div class="card-content">
-                <h3 class="card-heading">Systems &amp; process improvement</h3>
-                <ul class="chips">
-                  <li>Systems engineering (V-model)</li><li>DMAIC</li><li>Kaizen</li><li>Agile</li>
-                </ul>
-              </div>
-            </div>
+      </article>
+      <article class="panel chapter" id="layer-3" data-stop="3" style="--layer:#9FB3C8">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 03 · Built to perform</p>
+            <h2>Aerospace &amp; Defense</h2>
+            <p>At GE Aviation, I worked on preliminary mechanical design and mechatronic power systems. In subcontracting, I learned what happens on the other side of the drawing: suppliers have to meet the requirements, and the processes have to support them.</p>
+            <div class="nodes" data-layer="3"></div>
           </div>
         </div>
-
-        <div class="card certs">
-          <div class="card-content">
-            <h3 class="card-heading">Certifications</h3>
-            <ul class="cert-list">
-              <li>Certified Supply Chain Professional (CSCP)</li>
-              <li>Associated Systems Engineering Professional (ASEP)</li>
-              <li>Certified Six Sigma Yellow Belt (CSSYB)</li>
-              <li>GAP Essential Negotiator</li>
-              <li>Certified AutoCAD User</li>
-            </ul>
+      </article>
+      <article class="panel chapter" id="layer-4" data-stop="4" style="--layer:#E0782F">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 04 · Learn by making</p>
+            <h2>Making, Prototyping &amp; Entrepreneurship</h2>
+            <p>This was when I learned with my hands. At Clarkson, I learned to weld and use CNC machines. As a makerspace mentor, I taught workshops and helped students turn designs into physical prototypes. I brought that same approach to EarSport and PainterPrinter: build something, test it, and use what you learn to shape the next version.</p>
+            <div class="nodes" data-layer="4"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Education -->
-    <section id="education" class="section" aria-labelledby="education-heading">
-      <h2 id="education-heading" class="page-title">Education</h2>
-      <div class="container">
-        <div class="row">
-          <div class="col s12 l4">
-            <article class="card edu">
-              <div class="card-content">
-                <h3 class="edu-school">University of Michigan–Flint</h3>
-                <p class="edu-degree">M.S., Software Engineering</p>
-                <p class="edu-detail">Concentration: Artificial Intelligence</p>
-                <p class="edu-dates">2025 – Present (in progress)</p>
-                <ul>
-                  <li>GPA: 4.0</li>
-                  <li>Handshake AI Fellowship: research evaluating the accuracy of AI models</li>
-                </ul>
-              </div>
-            </article>
-          </div>
-          <div class="col s12 l4">
-            <article class="card edu">
-              <div class="card-content">
-                <h3 class="edu-school">University of Michigan Rackham Graduate School, Ann Arbor</h3>
-                <p class="edu-degree">M.Eng., Systems Engineering &amp; Design</p>
-                <p class="edu-dates">2022 – 2024</p>
-                <ul>
-                  <li>GSAC Professional Development Chair</li>
-                </ul>
-              </div>
-            </article>
-          </div>
-          <div class="col s12 l4">
-            <article class="card edu">
-              <div class="card-content">
-                <h3 class="edu-school">Clarkson University</h3>
-                <p class="edu-degree">Dual B.S., Global Supply Chain Management &amp; Political Science</p>
-                <p class="edu-detail">Minors: Quality-Based Project Management, Computational Science, Mathematics</p>
-                <p class="edu-dates">2017 – 2021</p>
-                <ul>
-                  <li>Phalanx Commendable Leadership Award</li>
-                  <li>DEI Champion Award</li>
-                  <li>Gorbel Inc. Honor Scholarship</li>
-                </ul>
-              </div>
-            </article>
+      </article>
+      <article class="panel chapter" id="layer-5" data-stop="5" style="--layer:#8B5CF6">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 05</p>
+            <h2>Medline &amp; Systems Engineering</h2>
+            <div class="nodes" data-layer="5"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Resume -->
-    <section id="resume" class="section" aria-labelledby="resume-heading">
-      <h2 id="resume-heading" class="page-title">Resume</h2>
-      <div class="container">
-        <div class="card resume-card">
-          <div class="card-content">
-            <p>
-              Download a copy of my resume (PDF). To contact me, reach out or connect with me on LinkedIn.
-            </p>
-            <div class="resume-actions">
-              <a class="btn-primary" href="assets/resume/Joseph-Mendoza-Resume.pdf" download>Download resume (PDF)</a>
-              <a class="btn-secondary" href="https://www.linkedin.com/in/josephmendoza524/" target="_blank"
-                rel="noopener noreferrer">Connect on LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
+      </article>
+      <article class="panel chapter" id="layer-6" data-stop="6" style="--layer:#E2B33C">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 06</p>
+            <h2>Consulting &amp; Sourcing Intelligence</h2>
+            <div class="nodes" data-layer="6"></div>
           </div>
         </div>
-      </div>
-    </section>
+      </article>
+      <article class="panel chapter" id="layer-7" data-stop="7" style="--layer:#E0435F">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 07</p>
+            <h2>Glanbia, Performance Nutrition &amp; Software Engineering</h2>
+            <div class="nodes" data-layer="7"></div>
+          </div>
+        </div>
+      </article>
+      <article class="panel chapter" id="layer-8" data-stop="8" style="--layer:#14B8A6">
+        <div class="chapter-inner">
+          <div class="card">
+            <p class="card-kicker"><span class="swatch" aria-hidden="true"></span>Layer 08 · The outer layer</p>
+            <h2>RB Global &amp; Procurement AI Leadership</h2>
+            <div class="nodes" data-layer="8"></div>
+          </div>
+        </div>
+      </article>
 
-    <!-- Contact -->
-    <section id="contact" class="section" aria-labelledby="contact-heading">
-      <h2 id="contact-heading" class="page-title">Contact</h2>
-      <div class="container">
-        <p class="lead">To contact me, reach out or connect with me on LinkedIn. You can also see my work on GitHub.</p>
-        <ul class="contact-list">
-          <li>
-            <a href="https://www.linkedin.com/in/josephmendoza524/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z" />
-              </svg>
-              <span>
-                <span class="contact-label">LinkedIn</span>
-                <span class="contact-value">linkedin.com/in/josephmendoza524</span>
-              </span>
-              <span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://github.com/JoMEngAI" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" />
-              </svg>
-              <span>
-                <span class="contact-label">GitHub</span>
-                <span class="contact-value">github.com/JoMEngAI</span>
-              </span>
-              <span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </section>
-  </main>
+      <section class="panel outro" data-stop="9" aria-labelledby="outro-title">
+        <div class="outro-copy">
+          <p class="kicker">Now · the whole stone</p>
+          <h2 id="outro-title">More layers, same instinct: make the system work better.</h2>
+          <div class="outro-actions">
+            <a class="btn btn-solid" href="assets/resume/Joseph-Mendoza-Resume.pdf" download>Download résumé</a>
+            <a class="btn btn-line" href="classic.html">View the static site</a>
+          </div>
+        </div>
+      </section>
+    </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Joseph Mendoza.</p>
-    <p>Built from the open-source
-      <a href="https://github.com/AmalChUm/websitetemplate" target="_blank" rel="noopener noreferrer">websitetemplate</a>
-      portfolio template (MIT License, originally by Varad Bhogayata).</p>
-  </footer>
-
-  <script src="assets/js/main.js"></script>
-</body>
-
+    <p id="scene-status" class="visually-hidden" role="status" aria-live="polite"></p>
+  </body>
 </html>
