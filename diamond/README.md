@@ -35,7 +35,8 @@ always looks the same. Only the intro and the small cursor tilt are time-based.
 
 `content.js` holds all 39 nodes from Joseph's Nodes sheet, in sheet order:
 `id`, `layer`, `name`, `position`, `text`, three `skills`, optional `link`.
-Only `ACTIVE_LAYERS` (1–4 for now) are live; the rest wait for activation.
+`ACTIVE_LAYERS` lists the live layers (all eight). Page headings use the
+sheet's layer names; the page keeps its own layer colours.
 
 - Each live layer lists its nodes as buttons in the card (chips below the
   diamond on phones) and shows them as dots on that layer's diamond while
@@ -109,5 +110,4 @@ test-only.
 ## Deferred
 
 - Narrative copy for Layers 05–08 (headings only for now).
-- Activating nodes for Layers 05–08 (content is already loaded).
 - Approving each node's snapped position in the `?positions` review.

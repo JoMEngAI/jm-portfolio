@@ -19,9 +19,10 @@
  */
 
 /** Layers whose nodes are live on the page. The rest are kept for later. */
-export const ACTIVE_LAYERS = Object.freeze([1, 2, 3, 4]);
+export const ACTIVE_LAYERS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 
-/** Layer names and colours as given in the sheet (the page's own headings and colours are in index.html / scroll-state.mjs). */
+/** Layer names and colours as given in the sheet. The page headings in index.html use these names;
+ *  the page keeps its own colours (scroll-state.mjs), by Joseph's choice. */
 export const LAYERS = Object.freeze({
   1: { name: "Architectural Drafting & Civic Leadership", color: "#3B82F6" },
   2: { name: "Global Political Economy & Quantitative Analysis", color: "#10B981" },

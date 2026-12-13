@@ -202,13 +202,13 @@ class Controller(unittest.TestCase):
     BUTTONS1 = "boxes[0].children[1].children.map(li => li.children[0])"
     DETAIL1 = "boxes[0].children[2]"
 
-    def test_only_layers_1_to_4_are_live(self):
+    def test_all_layers_are_live(self):
         self.setup_context()
         for n in range(1, 9):
             with self.subTest(layer=n):
                 count = self.js.eval(f"boxes[{n - 1}].children.length")
-                # Live layers: title, buttons, detail. Others keep the plain copy for now.
-                self.assertEqual(count, 3 if n <= 4 else 1)
+                # Every layer: title, buttons, detail (the plain copy is replaced).
+                self.assertEqual(count, 3)
         names = self.ev(f"{self.BUTTONS1}.map(b => b.textContent)")
         self.assertEqual(names, '["Architectural Drafting at McKee","Autodesk AutoCAD Certified User","Model Councilman",'
                                 '"Model Assemblyman","Internship with Senator Andrew J. Lanza","SkillsUSA New York State President"]')

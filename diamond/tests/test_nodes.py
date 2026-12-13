@@ -76,7 +76,7 @@ class Nodes(unittest.TestCase):
     def test_content_matches_the_sheet_rules(self):
         nodes = self.call("NODES")
         self.assertEqual(len(nodes), 39)
-        self.assertEqual(self.call("ACTIVE_LAYERS"), [1, 2, 3, 4])
+        self.assertEqual(self.call("ACTIVE_LAYERS"), list(range(1, 9)))
         self.assertEqual(sorted({n["layer"] for n in nodes}), list(range(1, 9)))
         self.assertEqual(len({n["id"] for n in nodes}), len(nodes), "node ids must be unique")
         layers = [n["layer"] for n in nodes]
@@ -87,6 +87,13 @@ class Nodes(unittest.TestCase):
                 self.assertEqual(len(node["skills"]), 3)
                 self.assertTrue(all(s.strip() for s in node["skills"]))
                 self.assertTrue(node["link"] == "" or node["link"].startswith("https://"))
+
+    def test_page_headings_use_the_sheet_layer_names(self):
+        from html import unescape
+        page = unescape((Path(__file__).resolve().parents[2] / "index.html").read_text())
+        for layer, info in self.call("LAYERS").items():
+            with self.subTest(layer=layer):
+                self.assertIn(f"<h2>{info['name']}</h2>", page)
 
     def test_nodes_on_a_layer_do_not_share_a_corner(self):
         for layer in range(1, 9):
