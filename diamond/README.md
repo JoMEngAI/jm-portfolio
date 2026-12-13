@@ -1,116 +1,70 @@
-# Diamond portfolio — first-pass preview
+# Diamond portfolio — immersive 3D page
 
-This English-only prototype lives entirely under `diamond/`. The original
-homepage, shared assets, assignment files, GitHub Pages settings, and workflows
-are not changed. It uses the existing public résumé:
-`../assets/resume/Joseph-Mendoza-Resume.pdf`.
+Visitors reach this page from **Explore in 3D** in the main site's hero
+(`../index.html`). It is English-only, static, and needs no build step. All
+paths are relative, so it also works at `/websitetemplate/diamond/` on Pages.
 
-## Preview
+## Experience
 
-Run the existing **Start application** workflow and open `/diamond/` in
-Replit's development Preview. No build step, backend, or new workflow is needed.
-The same relative URLs work at `/websitetemplate/diamond/` on project Pages.
-This pass does not publish the prototype.
+1. **Arrival.** The screen starts white. A procedurally modelled round-brilliant
+   diamond falls, lands with a generated "clink"
+   (`assets/diamond-landing.mp3`), and comes to rest on its side. The misty
+   studio backdrop, header, and title then fade in.
+2. **Hero.** The stone rests on a soft shadow and caustic and tilts slightly
+   toward the cursor.
+3. **Journey.** Scrolling moves the camera into the stone to the core
+   (Layer 01), then outward one layer at a time (Layers 02–08). Each layer is
+   a nested diamond that takes on its own color when it is the focus. Outer
+   layers peel away so the focused layer is clear; inner layers keep a soft tint
+   so the growth rings show through.
+4. **Now.** The camera pulls back to the whole clear stone with every inner
+   layer softly lit, plus the résumé download and a link back to the main site.
 
-## Interaction
+Scroll position alone determines the camera and layer state
+(`scroll-state.mjs`), so scrolling back reverses exactly and the same position
+always looks the same. Only the intro and the small cursor tilt are time-based.
 
-- The static SVG and eight HTML chapter headings work without JavaScript.
-- The first four chapters use the supplied copy. Chapters 5–8 have headings
-  only; their additional copy, illustrations, and animations are deferred.
-- **Explore in 3D** dynamically imports `scene.js`, which imports the local
-  Three.js module. Neither is fetched or initialized before that click.
-- With reduced motion enabled, the 3D control is hidden and WebGL is not
-  initialized. A change to that preference also disposes an active scene.
-- Dependency/network/WebGL failures keep the SVG, résumé, and HTML readable.
-  A lost WebGL context returns to the still and offers a retry.
-- Browser scroll position maps directly to 0°, 45°, 90°, and 135° at chapter
-  anchors 1–4, linearly interpolating between them. Layer reveal follows the
-  same position. The fourth state holds through chapters 5–8.
-- No idle animation, inertia, accumulated rotation, scroll hijacking, orbit
-  controls, external models, or external runtime assets are used.
-- Anchor positions are remeasured on resize, layout changes, and page restore.
-  Return-to-position equality assumes the same layout and viewport.
-- Read-only `data-angle` and `data-reveal` attributes on `#scene-container`
-  expose the mapped state; matching attributes on the canvas expose the
-  rendered rotation/reveal. These are verification observables, not tracking.
+## Rendering
 
-## Dependency and license
+- Three.js 0.170.0 (MIT), self-hosted in `vendor/`. No external models,
+  textures, fonts, or runtime URLs; the studio environment, shadow, and caustic
+  are drawn on canvases at startup.
+- Diamond material is a custom shader: Fresnel reflection plus a two-bounce
+  pavilion light path with a separate IOR per color channel (fire).
+- Inside the stone (Layers 01–08), a faceted interior surrounds the camera:
+  silvery facets meeting in starbursts, thin bright edges, and rainbow fire
+  streaks. It is procedural, modelled on the owner's reference photo; the
+  photo itself is not shipped.
+- Nested transparent shells use painter's ordering (back faces outer→inner,
+  then front faces inner→outer).
 
-Three.js **0.170.0 / r170**, MIT license, is self-hosted at
-`vendor/three.module.min.js`. This version is a standalone ES module and does
-not need additional runtime modules. The unmodified upstream license is
-`vendor/THREE-LICENSE.txt`.
+## Fallbacks and accessibility
 
-Download sources (development only; visitors do not contact these URLs):
+- Every chapter is real HTML in reading order; the page reads fully without
+  JavaScript or WebGL.
+- Reduced motion: 3D does not auto-load and there is no falling intro. A
+  "View the 3D diamond" button loads it on request.
+- Module, shader, or WebGL failure and lost GPU context return to the static
+  page. The white intro screen times out after 3.5 s if 3D never starts.
+- Sound plays only on impact; if the browser blocks it, the Sound toggle in
+  the header switches to "off" and replays the clink when turned on.
 
-- https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js
-- https://cdn.jsdelivr.net/npm/three@0.170.0/LICENSE
-- Upstream: https://github.com/mrdoob/three.js/tree/r170
+## Review links
 
-SHA-256:
+`?at=N` opens at stop N with no intro (0 hero, 1–8 layers, 9 "now"), e.g.
+`/diamond/?at=4`.
 
-```text
-08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7  three.module.min.js
-4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454  THREE-LICENSE.txt
+## Tests
+
 ```
-
-The SVG and scene geometry were created for this prototype. No Sen source
-code, models, or assets were used. No analytics or private attachments were
-added. No external font requests are made.
-
-## Unit tests
-
-With Python, `uv`, and QuickJS available:
-
-```sh
 PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with quickjs python -m unittest discover -s diamond/tests -p 'test_*.py' -v
 ```
 
-QuickJS is a test-only dependency; it is not shipped to the browser or added
-to the root project configuration. The tests execute the actual JavaScript
-mapping and cover exact stops, hold, reversal, exact return, reveal, unequal
-spacing, clamping, and invalid anchors. Controller tests execute `main.js` with
-a fake DOM and injected module loader, checking click-only loading, reduced
-motion, module failure/retry, and context-loss fallback. Those are unit tests,
-not browser or GPU tests.
+`test_scroll.py` covers the pure journey mapping; `test_loading.py` runs the
+real `main.js` controller against a fake DOM (auto-load, intro, sound,
+reduced motion, failure, and context loss). QuickJS is test-only.
 
-## Browser acceptance suite
+## Deferred
 
-`tests/browser_check.py` contains Playwright checks for actual WebGL rotation,
-hold/reversal/return, lazy network loading, keyboard activation/download,
-mobile overflow, reduced motion, JavaScript disabled, failed module loading,
-and context loss. In an environment with working Playwright/Chromium:
-
-```sh
-DIAMOND_TEST_URL=https://YOUR-DEVELOPMENT-HOST/diamond/ \
-  uv run --no-project --with playwright python diamond/tests/browser_check.py
-```
-
-Use the actual development Preview host, not the example above. An optional
-`DIAMOND_CHROMIUM` environment variable selects an installed browser executable.
-This script reads the existing public PDF to verify its served bytes and does
-not modify it.
-
-## Verification recorded for this first pass
-
-- **PASS:** 12 unit tests (seven mapping tests and five controller tests).
-- **PASS:** development HTTP requests for `/diamond/`, its modules, the SVG,
-  the self-hosted Three.js file, and the existing public PDF returned 200.
-  The PDF response had the `application/pdf` content type.
-- **PASS:** desktop (1440×1000) and mobile (390×844) initial views rendered in
-  the screenshot browser without reported JavaScript errors. This is a visual
-  check, not an exhaustive horizontal-overflow measurement.
-- **PASS:** all 20 original tracked files matched their starting bytes, and
-  every pending deliverable was under `diamond/`.
-- **BLOCKED:** interactive browser automation could not start in this Nix
-  environment. The specialized browser-testing service was unavailable; the
-  local Playwright alternative failed during browser startup because of
-  runtime-library/loader incompatibilities. No browser acceptance test ran.
-- **NOT RUN:** actual rendered 3D hold/reversal/return, browser network
-  observation before/after click, keyboard navigation/download, measured
-  mobile overflow while scrolling, and browser-based fallback scenarios.
-- **NOT RUN:** Safari/iOS-device testing, deployment, and the owner's final
-  content/PDF review. None is implied by the unit or HTTP results.
-
-The actual WebGL behavior remains unverified. Do not interpret the unit tests
-or the presence of an acceptance-test script as a passing browser run.
+- Narrative copy for Layers 05–08 (headings only for now).
+- Node/network labels inside the stone.

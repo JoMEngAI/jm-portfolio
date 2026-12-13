@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "aRWt4M_Zs39dS-vlgW3Jx"
+uri = "file://diamond/assets/diamond-landing.mp3"
+type = "audio"
+title = "diamond landing clink"
+description = "Generated sound effect: A single small cut diamond gemstone dropped onto a hard polished stone floor: one crisp bright glassy clink on impact, followed by one tiny lighter bounce tick, then a short c…"
